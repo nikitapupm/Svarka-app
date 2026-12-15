@@ -1,0 +1,2011 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>СваркаПодбор</title>
+<script>(function(){try{var s=JSON.parse(localStorage.getItem('svarka_settings_v1')||'{}');var h=document.documentElement;if(s.theme&&s.theme!=='auto')h.setAttribute('data-theme',s.theme);if(s.motion==='off')h.setAttribute('data-motion','off');var f={m:'16px',l:'18px',xl:'20px'}[s.fs];if(f)h.style.setProperty('--fs',f);}catch(e){}})();</script>
+<style>
+:root{
+  --bg:#d9dee2; --panel:#eef0f2; --ink:#16202a; --muted:#4b5966; --line:#9aa5af;
+  --accent:#ffc800; --accent-ink:#16202a; --warn:#8f2118; --warnbg:#f6dcd9; --top:#121a22;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#1c242c; --panel:#27313a; --ink:#e9edf0; --muted:#a3b0bb; --line:#5b6975; --warn:#ffb4ab; --warnbg:#3b2523; --top:#0c1218; }
+}
+
+/* ===== Темы оформления ===== */
+html[data-theme="light"]{--bg:#d9dee2;--panel:#eef0f2;--ink:#16202a;--muted:#4b5966;--line:#9aa5af;--accent:#ffc800;--accent-ink:#16202a;--warn:#8f2118;--warnbg:#f6dcd9;--top:#121a22;color-scheme:light}
+html[data-theme="dark"]{--bg:#1c242c;--panel:#27313a;--ink:#e9edf0;--muted:#a3b0bb;--line:#5b6975;--accent:#ffc800;--accent-ink:#16202a;--warn:#ffb4ab;--warnbg:#3b2523;--top:#0c1218;color-scheme:dark}
+html[data-theme="weld"]{--bg:#0f0f0f;--panel:#1c1c1c;--ink:#f5f5f5;--muted:#b5b5b5;--line:#555;--accent:#ffc800;--accent-ink:#111;--warn:#ff8a80;--warnbg:#3a1c1a;--top:#000;color-scheme:dark}
+html[data-theme="blue"]{--bg:#d6e0ec;--panel:#eaf0f7;--ink:#0f2238;--muted:#44566b;--line:#8fa4bb;--accent:#3d9bff;--accent-ink:#06182b;--warn:#8f2118;--warnbg:#f6dcd9;--top:#0b2036;color-scheme:light}
+html[data-theme="green"]{--bg:#dbe5d8;--panel:#eef3ec;--ink:#14261a;--muted:#4a5f50;--line:#94a99a;--accent:#8bd450;--accent-ink:#10230f;--warn:#8f2118;--warnbg:#f6dcd9;--top:#10241a;color-scheme:light}
+html[data-theme="red"]{--bg:#ebdcd6;--panel:#f6eeea;--ink:#2a1612;--muted:#6a4b44;--line:#b79d96;--accent:#ff7a45;--accent-ink:#2a1008;--warn:#8f2118;--warnbg:#f6dcd9;--top:#2a120c;color-scheme:light}
+html[data-theme="contrast"]{--bg:#fff;--panel:#fff;--ink:#000;--muted:#222;--line:#000;--accent:#ffe000;--accent-ink:#000;--warn:#b00000;--warnbg:#ffe5e5;--top:#000;color-scheme:light}
+html[data-motion="off"] *{animation:none!important;transition:none!important}
+.sw{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid var(--ink);margin-right:6px;vertical-align:-1px}
+
+/* ===== Режимы и обучение ===== */
+html[data-mode="newbie"] .pro-only{display:none!important}
+html[data-mode="pro"] .newbie-only{display:none!important}
+.hint{margin:-2px 0 8px;color:var(--muted);font-size:.84rem}
+.lab2{margin:12px 0 6px;font-weight:700;font-size:.9rem}
+.tipbox{margin:10px 0 0;padding:10px 12px;border:2px solid var(--ink);border-radius:8px;background:var(--panel);font-size:.92rem}
+.tipbox .lab{display:inline-block;background:var(--accent);color:var(--accent-ink);padding:1px 8px;border-radius:4px;margin-bottom:6px;font-size:.78rem;font-weight:800}
+.tipbox ul{margin:4px 0 0;padding-left:20px}
+.tipbox li{margin-bottom:4px}
+.nrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.nrow span{flex:1;font-size:.92rem}
+.nrow input{width:108px;border:2px solid var(--ink);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;font-weight:700;text-align:right;padding:8px 10px}
+input.txt{width:100%;border:2px solid var(--ink);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;padding:10px;margin:6px 0 8px}
+.plist .jitem{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.plist .jitem b{flex:1;min-width:0}
+.plist .btn{width:auto;min-height:40px;padding:4px 12px}
+.more{margin-top:14px}
+.ob{position:fixed;inset:0;z-index:60;background:var(--bg);display:none;flex-direction:column}
+.ob.open{display:flex}
+.ob-top{flex:none;background:var(--top);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
+.ob-top .r1{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ob-top .t{min-width:0;font-weight:800;line-height:1.2}
+.ob-top small{display:block;color:#9fb0bf;font-weight:400}
+.ob-top button{flex:none;background:transparent;border:1px solid #9fb0bf;color:#fff;border-radius:6px;padding:6px 10px;font:inherit;font-size:.8rem;cursor:pointer}
+.ob-bar{height:5px;background:#3a4650;border-radius:3px;margin-top:8px;overflow:hidden}
+.ob-bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.ob-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px}
+.ob-in{max-width:560px;margin:0 auto}
+.ob-in h3{margin:4px 0 10px;font-size:1.25rem;line-height:1.2}
+.ob-in p{margin:0 0 10px}
+.ob-in ul{margin:0 0 10px;padding-left:20px}
+.ob-in li{margin-bottom:6px}
+.ob-warn{border-left:5px solid var(--warn);background:var(--warnbg);color:var(--warn);padding:10px 12px;border-radius:0 6px 6px 0;font-weight:600;margin:10px 0}
+.ob-foot{flex:none;display:grid;grid-template-columns:1fr 2fr;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:2px solid var(--ink);background:var(--panel)}
+.ob-foot .btn{margin:0}
+.toc button{display:block;width:100%;text-align:left;margin-bottom:8px}
+.modecard{display:block;width:100%;text-align:left;border:2px solid var(--ink);border-bottom-width:4px;border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;padding:12px 14px;margin-bottom:10px;cursor:pointer}
+.modecard h3{margin:0 0 6px}
+.modecard ul{margin:0;padding-left:20px;font-size:.92rem}
+.modecard[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+
+/* ===== Дефекты и цена ===== */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.pair svg{width:100%;height:auto;display:block;background:var(--bg);border:1px solid var(--line);border-radius:6px}
+.pair small{display:block;text-align:center;color:var(--muted);font-size:.74rem;margin-top:2px}
+.rip{fill:none;stroke:var(--ink);stroke-width:.8;opacity:.55}
+.dfa{fill:var(--warn);fill-opacity:.35;stroke:var(--warn);stroke-width:1.2;stroke-dasharray:3 2}
+.dfl{fill:none;stroke:var(--warn);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.df{fill:var(--warn);stroke:var(--ink);stroke-width:.6}
+.hole{fill:var(--bg);stroke:var(--ink);stroke-width:1}
+.ref{fill:none;stroke:var(--ink);stroke-dasharray:4 3;stroke-width:1.2;opacity:.7}
+.pr-total .val{font-size:2rem}
+
+/* ===== Схемы ===== */
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center}
+.card svg{display:block;margin:0 auto}
+.card svg.mv{height:150px;width:auto}
+.card svg.jt{width:100%;height:auto}
+.card b{display:block;font-size:.86rem;margin-top:6px;line-height:1.2}
+.card small{display:block;color:var(--muted);font-size:.74rem;line-height:1.25;margin-top:2px}
+.mvp{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.pl{fill:var(--line);stroke:var(--ink);stroke-width:1.4;stroke-linejoin:round}
+.wd{fill:var(--accent);stroke:var(--ink);stroke-width:1.2;stroke-linejoin:round}
+.sub{margin:14px 0 6px;font-weight:800}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+@keyframes tabin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes rowin{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+@keyframes sheen{from{background-position:100% 0}to{background-position:0 0}}
+@keyframes arcdraw{0%{transform:scaleX(0);opacity:1}70%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:.6}}
+@keyframes spark{0%,100%{opacity:1}20%{opacity:.35}40%{opacity:1}60%{opacity:.5}80%{opacity:1}}
+@keyframes noteIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+@keyframes plateIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes gaugein{from{transform:scaleX(0)}to{transform:none}}
+@keyframes logo{0%{transform:rotate(-40deg) scale(.4);opacity:0}100%{transform:none;opacity:1}}
+
+html{font-size:var(--fs,16px)}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg)}
+body{
+  color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  font-size:1rem;line-height:1.45;
+}
+
+/* ===== Каркас ===== */
+.app{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg)}
+.top{
+  flex:none;position:relative;background:var(--top);color:#fff;
+  padding:calc(10px + env(safe-area-inset-top)) 14px 12px;
+  display:flex;align-items:center;gap:12px;
+}
+.top .logo{flex:none;width:38px;height:38px;animation:logo .7s ease-out both}
+.top .ttl{flex:1;min-width:0}
+.top h1{margin:0;font-size:1.25rem;font-weight:800;letter-spacing:-.01em;line-height:1.15}
+.top p{margin:0;color:#9fb0bf;font-size:.8rem}
+.top .tag{flex:none;font-size:.72rem;font-weight:700;color:var(--accent-ink);background:var(--accent);padding:3px 8px;border-radius:4px;user-select:none;-webkit-user-select:none}
+.arc{position:absolute;left:0;right:0;bottom:0;height:3px;transform-origin:left;background:var(--accent);
+  box-shadow:0 0 10px var(--accent);animation:arcdraw 1.1s ease-out both,spark .9s .9s 2}
+
+.main{flex:1;min-height:0;position:relative}
+.scroll{
+  position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;z-index:1;
+}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px 28px}
+.wm-bg{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;user-select:none;-webkit-user-select:none;overflow:hidden;z-index:0}
+.wm-bg span{font-size:3.2rem;font-weight:800;white-space:nowrap;transform:rotate(-24deg);opacity:.06;letter-spacing:.02em}
+
+h2{font-size:1.02rem;margin:18px 0 8px}
+.tab{display:none}
+.tab.active{display:block;animation:tabin .28s ease-out}
+
+/* ===== Кнопки выбора ===== */
+.chips{display:grid;gap:8px}
+.chips.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.chips.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.chips.c3 .chip{padding:8px 6px;font-size:.88rem;text-align:center}
+.chip{
+  min-height:52px;padding:8px 10px;border:2px solid var(--ink);border-bottom-width:4px;border-radius:8px;
+  background:var(--panel);color:var(--ink);font:inherit;font-weight:700;text-align:left;cursor:pointer;
+  transition:background .18s,transform .12s;
+}
+.chip:active{transform:translateY(2px) scale(.98)}
+.chip small{display:block;font-weight:400;color:var(--muted);font-size:.76rem;line-height:1.25}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.chip[aria-pressed="true"] small{color:var(--accent-ink)}
+.chip:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,nav button:focus-visible,.step:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+
+.btn{
+  display:block;width:100%;min-height:52px;padding:8px 12px;border:2px solid var(--ink);border-bottom-width:4px;border-radius:8px;
+  background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:800;cursor:pointer;transition:transform .12s;
+}
+.btn:active{transform:translateY(2px) scale(.99)}
+.btn.sec{background:var(--panel);color:var(--ink)}
+.btn:disabled{opacity:.6}
+
+/* ===== Толщина и длина ===== */
+.thick{display:grid;grid-template-columns:52px 1fr 52px;gap:8px;align-items:stretch}
+.step{
+  border:2px solid var(--ink);border-bottom-width:4px;border-radius:8px;background:var(--panel);color:var(--ink);
+  font:inherit;font-size:1.6rem;font-weight:700;cursor:pointer;min-height:52px;transition:transform .12s,background .15s;
+}
+.step:active{transform:translateY(2px);background:var(--accent)}
+.tval{
+  display:flex;align-items:center;justify-content:center;gap:6px;border:2px solid var(--ink);border-radius:8px;background:var(--panel);
+}
+.tval input{
+  width:76px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:1.6rem;font-weight:800;text-align:right;
+  padding:6px 0;-moz-appearance:textfield;
+}
+.tval input::-webkit-outer-spin-button,.tval input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.tval span{color:var(--muted);font-weight:600}
+.tval.len{min-height:52px}
+input[type=range]{width:100%;margin:14px 0 0;accent-color:var(--ink);height:28px}
+
+/* ===== Шильдик ===== */
+.plate{position:relative;margin-top:18px;border:2px solid var(--ink);border-radius:8px;background:var(--panel);overflow:hidden}
+.plate-head{position:relative;background:var(--accent);color:var(--accent-ink);font-weight:800;padding:10px 34px;border-bottom:2px solid var(--ink)}
+.plate-head::before,.plate-head::after{
+  content:"";position:absolute;top:50%;width:11px;height:11px;margin-top:-5.5px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#fff 0,#9aa5af 45%,#4b5966 100%);border:1px solid var(--ink);
+}
+.plate-head::before{left:11px}
+.plate-head::after{right:11px}
+.plate.anim{animation:plateIn .35s ease-out}
+.plate.anim .plate-head{
+  background:linear-gradient(100deg,var(--accent) 35%,rgba(255,255,255,.85) 50%,var(--accent) 65%) var(--accent);
+  background-size:250% 100%;animation:sheen .9s ease-out;
+}
+.plate.anim .row{animation:rowin .35s ease-out both;animation-delay:calc(var(--i) * 70ms + 120ms)}
+
+.hero{padding:14px 14px 12px;border-bottom:1px solid var(--line)}
+.hero .lab{color:var(--muted);font-size:.9rem}
+.hero .val{font-size:2.3rem;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.hero .sub{color:var(--muted);font-size:.82rem}
+.gauge{position:relative;height:14px;margin-top:10px;border-radius:7px;background:var(--bg);border:2px solid var(--ink);overflow:hidden}
+.gauge i{position:absolute;top:0;bottom:0;background:var(--accent);border-left:2px solid var(--ink);border-right:2px solid var(--ink);transform-origin:left}
+.plate.anim .gauge i{animation:gaugein .7s .2s ease-out both}
+.gscale{display:flex;justify-content:space-between;color:var(--muted);font-size:.72rem;margin-top:3px}
+
+.row{display:grid;grid-template-columns:42% 58%;gap:8px;padding:9px 14px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row dt{color:var(--muted);font-size:.9rem}
+.row dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+.row.big dd{font-size:1.35rem;line-height:1.2}
+.row dd small{display:block;font-weight:400;color:var(--muted);font-size:.8rem}
+
+.note.in{animation:noteIn .3s ease-out both}
+.note{margin:10px 0 0;padding:10px 12px;border-left:5px solid var(--accent);border-radius:0 6px 6px 0;background:var(--panel);font-size:.92rem}
+.note.bad{border-left-color:var(--warn);background:var(--warnbg);color:var(--warn);font-weight:600}
+.disclaimer{margin-top:16px;font-size:.82rem;color:var(--muted)}
+
+/* ===== Шаги ===== */
+ol.steps{margin:10px 0 0;padding:0;list-style:none;counter-reset:s}
+ol.steps li{
+  animation:rowin .35s ease-out both;animation-delay:calc(var(--i) * 80ms);
+  counter-increment:s;position:relative;padding:10px 12px 10px 50px;margin-bottom:8px;
+  background:var(--panel);border:1px solid var(--line);border-radius:8px;
+}
+ol.steps li::before{
+  content:counter(s);position:absolute;left:10px;top:9px;width:30px;height:30px;border-radius:50%;
+  background:var(--ink);color:var(--bg);font-weight:800;display:grid;place-items:center;font-size:.9rem;
+}
+.polar{margin-top:14px;border:2px solid var(--ink);border-radius:8px;overflow:hidden}
+.polar div{padding:9px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+.polar div:last-child{border-bottom:0}
+.polar b{display:inline-block;min-width:92px}
+.polar .head{background:var(--accent);color:var(--accent-ink);font-weight:800;border-bottom:2px solid var(--ink)}
+
+/* ===== Раскрывающиеся блоки ===== */
+details{background:var(--panel);border:1px solid var(--line);border-radius:8px;margin-bottom:8px}
+summary{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:12px 14px;font-weight:700;cursor:pointer;min-height:50px;list-style:none;
+}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:9px;height:9px;border-right:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);transform:rotate(45deg);transition:transform .2s;margin-right:4px}
+details[open] summary::after{transform:rotate(-135deg)}
+details[open] summary{border-bottom:1px solid var(--line)}
+details[open] .body{animation:tabin .25s ease-out}
+details .body{padding:10px 14px 12px;font-size:.95rem}
+details .body p{margin:0 0 8px}
+details .body p:last-child{margin-bottom:0}
+
+/* ===== Таблицы справочника ===== */
+.tw{overflow-x:auto;margin:2px 0 6px}
+.tbl{width:100%;border-collapse:collapse;font-size:.84rem}
+.tbl th{background:var(--accent);color:var(--accent-ink);text-align:left;padding:6px 8px;border:1px solid var(--ink)}
+.tbl td{padding:6px 8px;border:1px solid var(--line);vertical-align:top}
+
+/* ===== Журнал ===== */
+textarea{width:100%;font:inherit;color:var(--ink);background:var(--panel);border:2px solid var(--ink);border-radius:8px;padding:10px;resize:vertical;min-height:84px}
+label.chk{display:flex;gap:10px;align-items:center;margin:10px 0;font-weight:600}
+label.chk input{width:22px;height:22px;accent-color:var(--ink)}
+input[type=file]{width:100%;margin:4px 0 10px;font:inherit;color:var(--ink)}
+.jitem{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:.92rem}
+.jitem .d{color:var(--muted);font-size:.8rem;margin-bottom:4px}
+.jitem img{max-width:100%;border-radius:6px;margin-top:8px;display:block}
+.jbtns{display:flex;gap:8px;margin-top:10px}
+.jbtns .btn{flex:1;min-height:44px}
+
+/* ===== Нижнее меню ===== */
+nav{flex:none;background:var(--panel);border-top:2px solid var(--ink);padding-bottom:env(safe-area-inset-bottom);position:relative;z-index:3}
+nav .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
+nav button{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  min-height:60px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:10.5px;font-weight:600;cursor:pointer;min-width:0;
+  transition:color .2s;padding:0 2px;
+}
+nav .ico{width:40px;height:30px;border-radius:15px;display:grid;place-items:center;transition:background .2s}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-selected="true"]{color:var(--ink);font-weight:800}
+nav button[aria-selected="true"] .ico{background:var(--accent);color:var(--accent-ink)}
+nav button:active .ico{transform:scale(.92)}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs></svg>
+<div class="app">
+  <div class="top">
+    <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
+      <circle cx="20" cy="20" r="19" style="fill:var(--accent)"/>
+      <path d="M22 5 11 22h8l-2 13 12-18h-8z" style="fill:var(--top)"/>
+    </svg>
+    <div class="ttl">
+      <h1>СваркаПодбор</h1>
+      <p>Режимы, расход и подключение аппарата</p>
+    </div>
+    <div class="tag" aria-hidden="true">Made by Wa1zy</div>
+    <div class="arc"></div>
+  </div>
+
+  <div class="main">
+    <div class="wm-bg" aria-hidden="true"><span>Made by Wa1zy</span></div>
+    <div class="scroll" id="scroll">
+      <div class="wrap">
+
+        <!-- ПОДБОР -->
+        <section id="tab-calc" class="tab active">
+          <div class="tipbox newbie-only"><span class="lab">Режим «Новичок»</span><br>Часть выборов уже сделана за вас: стыковое соединение, нижнее положение, рутиловые электроды и сплошная проволока. Их можно поменять в разделе «Больше параметров». Подсказки и советы включены.</div>
+
+          <h2>Вид сварки</h2>
+          <p class="hint newbie-only">Выбирайте тот способ, для которого у вас есть аппарат. Не знаете, чем отличаются способы? Это объясняется в обучении (Настройки → Обучение).</p>
+          <div class="chips c2" data-group="proc"></div>
+
+          <h2>Металл</h2>
+          <p class="hint newbie-only">Не уверены? Приложите магнит: сталь притягивается, алюминий нет, нержавейка почти нет.</p>
+          <div class="chips c3" data-group="mat"></div>
+
+          <h2>Толщина металла, мм</h2>
+          <p class="hint newbie-only">Измерьте штангенциркулем или посмотрите по маркировке. Для труб берите толщину стенки.</p>
+          <div class="thick">
+            <button class="step" id="t-minus" aria-label="Уменьшить толщину">−</button>
+            <div class="tval">
+              <input id="t-num" type="number" inputmode="decimal" min="0.5" max="30" step="0.1" value="3" aria-label="Толщина, мм">
+              <span>мм</span>
+            </div>
+            <button class="step" id="t-plus" aria-label="Увеличить толщину">+</button>
+          </div>
+          <input id="t-range" type="range" min="0.5" max="20" step="0.5" value="3" aria-label="Толщина, ползунок">
+
+          <details class="more" id="more-box">
+            <summary>Больше параметров</summary>
+            <div class="body">
+              <div id="wire-box">
+                <div class="lab2">Проволока</div>
+                <div class="chips c2" data-group="wire"></div>
+              </div>
+              <div class="lab2">Тип сварного соединения</div>
+              <div class="chips c3" data-group="joint"></div>
+              <div class="lab2">Положение шва</div>
+              <div class="chips c2" data-group="pos"></div>
+              <div class="lab2">Длина шва, мм</div>
+              <p class="hint newbie-only">Нужна для расчёта расхода и времени. Если не знаете, оставьте 1000 мм.</p>
+              <div class="tval len">
+                <input id="len-num" type="number" inputmode="decimal" min="10" max="1000000" step="10" value="1000" aria-label="Длина шва, мм">
+                <span>мм</span>
+              </div>
+            </div>
+          </details>
+
+          <div id="pro-panel" class="pro-only">
+            <h2>Продвинутые параметры</h2>
+            <details><summary>Электроды и проволока</summary><div class="body">
+              <div class="lab2">Диаметр электрода (ручная дуговая)</div>
+              <div class="chips c3" data-group="a_d"></div>
+              <div class="lab2">Покрытие электродов (сталь)</div>
+              <div class="chips c2" data-group="a_ec"></div>
+              <div class="lab2">Диаметр проволоки (полуавтомат)</div>
+              <div class="chips c3" data-group="a_w"></div>
+              <div class="lab2">Защитный газ (полуавтомат, сталь)</div>
+              <div class="chips c2" data-group="a_gas"></div>
+            </div></details>
+            <details><summary>Разделка, проходы, скорость</summary><div class="body">
+              <div class="lab2">Разделка кромок (стыковое соединение)</div>
+              <div class="chips c3" data-group="a_groove"></div>
+              <label class="nrow"><span>Зазор, мм (пусто = авто)</span><input class="anum" data-key="a_gap" type="number" inputmode="decimal" step="0.1" min="0" placeholder="авто"></label>
+              <label class="nrow"><span>Число проходов (пусто = авто)</span><input class="anum" data-key="a_passes" type="number" inputmode="numeric" step="1" min="0" placeholder="авто"></label>
+              <label class="nrow"><span>Скорость сварки, мм/мин (пусто = авто)</span><input class="anum" data-key="a_speed" type="number" inputmode="decimal" step="1" min="0" placeholder="авто"></label>
+            </div></details>
+            <details><summary>Аппарат и условия</summary><div class="body">
+              <label class="nrow"><span>Максимальный ток аппарата, А</span><input class="anum" data-key="a_maxI" type="number" inputmode="numeric" step="5" min="0" placeholder="не задан"></label>
+              <label class="nrow"><span>ПВ аппарата на максимальном токе, %</span><input class="anum" data-key="a_duty" type="number" inputmode="numeric" step="5" min="1" max="100"></label>
+              <label class="nrow"><span>Температура воздуха, °C</span><input class="anum" data-key="a_amb" type="number" inputmode="numeric" step="1" min="-60" max="60"></label>
+              <label class="nrow"><span>Количество одинаковых швов, шт.</span><input class="anum" data-key="a_parts" type="number" inputmode="numeric" step="1" min="1"></label>
+            </div></details>
+            <details><summary>Избранные режимы</summary><div class="body">
+              <input class="txt" id="p-name" type="text" maxlength="40" placeholder="Название, например «Рама, 3 мм»">
+              <button class="btn" id="p-save">Сохранить текущий режим</button>
+              <div class="plist" id="p-list" style="margin-top:10px"></div>
+            </div></details>
+          </div>
+
+          <div id="result"></div>
+          <p class="disclaimer">Значения ориентировочные, взяты из типовых справочных таблиц. Расход материалов и время рассчитаны по упрощённым формулам и дают только порядок величины. Точный режим уточняйте по методичке и паспорту аппарата, а перед работой проверьте его на пробном образце.</p>
+        </section>
+
+        <!-- ЖУРНАЛ -->
+        <section id="tab-journal" class="tab">
+          <h2>Новая запись</h2>
+          <div class="note" id="j-cur"></div>
+          <h2>Комментарий</h2>
+          <textarea id="j-comment" placeholder="Аппарат, электрод, результат пробного шва..."></textarea>
+          <label class="chk"><input type="checkbox" id="j-geo"> Добавить геопозицию</label>
+          <div>Фото (по желанию)</div>
+          <input type="file" id="j-photo" accept="image/*">
+          <button class="btn" id="j-save">Сохранить запись</button>
+          <div class="disclaimer" id="j-status"></div>
+
+          <h2>Записи</h2>
+          <div id="j-list"></div>
+          <button class="btn sec" id="j-all" style="margin-top:8px">Отправить весь журнал</button>
+        </section>
+
+        <!-- СПРАВОЧНИК -->
+        <section id="tab-ref" class="tab">
+          <button class="btn" id="open-ob">Открыть обучение</button>
+          <h2>Виды сварки</h2>
+          <div id="types"></div>
+          <h2>Таблицы</h2>
+          <div id="ref"></div>
+        </section>
+
+        <!-- ЦЕНА -->
+        <section id="tab-price" class="tab">
+          <h2>Расчёт цены работ</h2>
+          <div class="note" id="pr-src"></div>
+          <button class="btn sec" id="pr-edit" style="margin-top:8px">Изменить режим</button>
+          <div id="pr-out"></div>
+
+          <h2>Что входит в цену</h2>
+          <label class="nrow"><span>Количество одинаковых швов, шт.</span><input class="anum" data-key="a_parts" type="number" inputmode="numeric" step="1" min="1"></label>
+          <details><summary>Материалы</summary><div class="body">
+            <label class="nrow"><span>Электроды, ₽ за кг</span><input class="pnum" data-key="pe" type="number" inputmode="decimal" min="0" placeholder="не задана"></label>
+            <label class="nrow"><span>Проволока и присадка, ₽ за кг</span><input class="pnum" data-key="pw" type="number" inputmode="decimal" min="0" placeholder="не задана"></label>
+            <label class="nrow"><span>Защитный газ: цена баллона, ₽</span><input class="pnum" data-key="gp" type="number" inputmode="decimal" min="0" placeholder="не задана"></label>
+            <label class="nrow"><span>Газа в баллоне, л (аргон 40 л ≈ 6000, CO₂ ≈ 12 000)</span><input class="pnum" data-key="gv" type="number" inputmode="decimal" min="1"></label>
+            <label class="nrow"><span>Ацетилен: цена баллона, ₽</span><input class="pnum" data-key="ap" type="number" inputmode="decimal" min="0" placeholder="не задана"></label>
+            <label class="nrow"><span>Ацетилена в баллоне, л</span><input class="pnum" data-key="av" type="number" inputmode="decimal" min="1"></label>
+            <label class="nrow"><span>Кислород: цена баллона, ₽</span><input class="pnum" data-key="op" type="number" inputmode="decimal" min="0" placeholder="не задана"></label>
+            <label class="nrow"><span>Кислорода в баллоне, л</span><input class="pnum" data-key="ov" type="number" inputmode="decimal" min="1"></label>
+            <label class="nrow"><span>Расходники и износ: сопла, наконечники, вольфрам, абразив, % от материалов</span><input class="pnum" data-key="cons" type="number" inputmode="decimal" min="0"></label>
+          </div></details>
+          <details><summary>Работа сварщика</summary><div class="body">
+            <label class="nrow"><span>Ставка сварщика, ₽ за час</span><input class="pnum" data-key="rate" type="number" inputmode="decimal" min="0" placeholder="не задана"></label>
+            <label class="nrow"><span>Подготовка: зачистка, разметка, прихватки, мин на 1000 мм шва</span><input class="pnum" data-key="prep" type="number" inputmode="decimal" min="0"></label>
+            <label class="nrow"><span>Зачистка шва после сварки, мин на 1000 мм</span><input class="pnum" data-key="clean" type="number" inputmode="decimal" min="0"></label>
+            <label class="nrow"><span>Зачистка между проходами, мин на 1000 мм за проход</span><input class="pnum" data-key="inter" type="number" inputmode="decimal" min="0"></label>
+            <label class="nrow"><span>Настройка и переналадка, мин на заказ</span><input class="pnum" data-key="setup" type="number" inputmode="decimal" min="0"></label>
+          </div></details>
+          <details><summary>Электроэнергия и аппарат</summary><div class="body">
+            <label class="nrow"><span>Тариф, ₽ за кВт·ч</span><input class="pnum" data-key="tar" type="number" inputmode="decimal" min="0" placeholder="не задан"></label>
+            <label class="nrow"><span>КПД аппарата, % (инвертор около 85)</span><input class="pnum" data-key="eff" type="number" inputmode="decimal" min="1" max="100"></label>
+            <label class="nrow"><span>Стоимость аппарата, ₽</span><input class="pnum" data-key="eq" type="number" inputmode="decimal" min="0" placeholder="не задана"></label>
+            <label class="nrow"><span>Ресурс аппарата, часов горения дуги</span><input class="pnum" data-key="life" type="number" inputmode="decimal" min="0" placeholder="не задан"></label>
+          </div></details>
+          <details><summary>Накладные, наценка, налог</summary><div class="body">
+            <label class="nrow"><span>Накладные расходы (аренда, инструмент), %</span><input class="pnum" data-key="ovh" type="number" inputmode="decimal" min="0"></label>
+            <label class="nrow"><span>Наценка (прибыль), %</span><input class="pnum" data-key="mk" type="number" inputmode="decimal" min="0"></label>
+            <label class="nrow"><span>НДС, %</span><input class="pnum" data-key="vat" type="number" inputmode="decimal" min="0"></label>
+          </div></details>
+          <button class="btn sec" id="pr-demo" style="margin-top:10px">Подставить условные значения</button>
+          <button class="btn sec" id="pr-reset" style="margin-top:8px">Сбросить цены</button>
+          <p class="disclaimer">Условные значения нужны только для примера, это не рыночные цены. Подставьте свои цены и ставки. Расход и время считаются по упрощённым формулам и дают только порядок величины.</p>
+        </section>
+
+        <!-- ТЕХНИКА -->
+        <section id="tab-tech" class="tab">
+          <h2>Как варить</h2>
+          <div class="chips c2" data-group="tech"></div>
+
+          <div id="tech-connect">
+            <h2>Подключение аппарата</h2>
+            <div class="chips c2" data-group="proc"></div>
+            <div id="connect"></div>
+          </div>
+
+          <div id="tech-move">
+            <div class="note">Шов получается из сложного движения электрода: подача к изделию по мере сгорания, перемещение вдоль шва и колебания поперёк шва. Стрелка на схеме показывает направление вдоль шва.</div>
+            <div class="grid2" id="moves" style="margin-top:10px"></div>
+            <p class="disclaimer">Названия и назначение приёмов ориентировочные, в разных источниках они отличаются. Основной приём и размах колебаний уточняйте по методичке.</p>
+          </div>
+
+          <div id="tech-joints">
+            <div class="sub">Угловые</div><div class="grid2" id="j-corner"></div>
+            <div class="sub">Тавровые</div><div class="grid2" id="j-tee"></div>
+            <div class="sub">Стыковые</div><div class="grid2" id="j-butt"></div>
+            <div class="sub">Нахлёсточные и торцовые</div><div class="grid2" id="j-other"></div>
+            <p class="disclaimer">Показаны сечения швов. Рекомендуемая толщина металла ориентировочная, точные размеры разделки смотрите в ГОСТ (см. «Справочник»).</p>
+          </div>
+
+          <div id="tech-defects">
+            <h2>Дефекты швов: причины и что делать</h2>
+            <div id="defects"></div>
+            <h2>Защита сварщика</h2>
+            <div class="note">Маска со светофильтром (для дуговой сварки обычно DIN 10–13), краги, плотная негорючая роба и закрытая обувь. Работайте с вентиляцией или вытяжкой, уберите горючее из зоны сварки и держите рядом огнетушитель.</div>
+          </div>
+        </section>
+
+        <!-- НАСТРОЙКИ -->
+        <section id="tab-settings" class="tab">
+          <h2>Режим приложения</h2>
+          <div class="chips c2" data-group="mode"></div>
+          <h2>Обучение</h2>
+          <button class="btn" id="s-ob">Пройти обучение</button>
+          <h2>Тема оформления</h2>
+          <div class="chips c2" data-group="theme"></div>
+          <h2>Размер текста</h2>
+          <div class="chips c3" data-group="fs"></div>
+          <h2>Анимации</h2>
+          <div class="chips c2" data-group="motion"></div>
+          <h2>Данные</h2>
+          <button class="btn sec" id="s-clear">Очистить журнал</button>
+          <button class="btn sec" id="s-reset" style="margin-top:8px">Сбросить настройки</button>
+          <p class="disclaimer">Сброс возвращает тему, размер текста, анимации и продвинутые параметры к исходным значениям. Режим приложения и журнал не меняются. Всё хранится на этом устройстве.</p>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <nav>
+    <div class="in" role="tablist">
+      <button role="tab" data-tab="calc" aria-selected="true">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span>Режимы
+      </button>
+      <button role="tab" data-tab="tech" aria-selected="false">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M4 19 8 5l4 14 4-14 4 14"/></svg></span>Техника
+      </button>
+      <button role="tab" data-tab="price" aria-selected="false">
+        <span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 17V7h3.5a2.5 2.5 0 0 1 0 5H10M8 14h6"/></svg></span>Цена
+      </button>
+      <button role="tab" data-tab="journal" aria-selected="false">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span>Журнал
+      </button>
+      <button role="tab" data-tab="ref" aria-selected="false">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/></svg></span>Справочник
+      </button>
+      <button role="tab" data-tab="settings" aria-selected="false">
+        <span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></span>Настройки
+      </button>
+    </div>
+  </nav>
+</div>
+
+<div class="ob" id="ob" role="dialog" aria-modal="true" aria-label="Обучение">
+  <div class="ob-top">
+    <div class="r1">
+      <div class="t" id="ob-title"></div>
+      <div style="display:flex;gap:6px">
+        <button id="ob-toc">Разделы</button>
+        <button id="ob-skip">Пропустить</button>
+      </div>
+    </div>
+    <div class="ob-bar"><i id="ob-bar"></i></div>
+  </div>
+  <div class="ob-body" id="ob-body"><div class="ob-in" id="ob-in"></div></div>
+  <div class="ob-foot">
+    <button class="btn sec" id="ob-prev">Назад</button>
+    <button class="btn" id="ob-next">Далее</button>
+  </div>
+</div>
+<script>
+/* ---------- Данные ---------- */
+const PROCS = [
+  {id:'mma', name:'Ручная дуговая', sub:'электрод, РДС (MMA)'},
+  {id:'mig', name:'Полуавтомат',    sub:'МИГ/МАГ (MIG/MAG)'},
+  {id:'tig', name:'Аргонодуговая',  sub:'ТИГ (TIG), вольфрам'},
+  {id:'gas', name:'Газовая',        sub:'газосварка, ацетилен и кислород'}
+];
+const MATS = [
+  {id:'steel', name:'Сталь',       sub:'низкоуглеродистая'},
+  {id:'inox',  name:'Нержавеющая', sub:'аустенитная сталь'},
+  {id:'alu',   name:'Алюминий',    sub:'и его сплавы'}
+];
+const JOINTS = [
+  {id:'butt',   name:'Стыковое',     sub:'кромки в одной плоскости'},
+  {id:'corner', name:'Угловое',      sub:'детали под углом'},
+  {id:'tee',    name:'Тавровое',     sub:'торец к плоскости'},
+  {id:'lap',    name:'Нахлёсточное', sub:'один лист на другом'},
+  {id:'end',    name:'Торцовое',     sub:'шов по кромкам'}
+];
+const POSS = [
+  {id:'down',  name:'Нижнее',         sub:'шов сверху'},
+  {id:'horiz', name:'Горизонтальное', sub:'на вертикальной плоскости'},
+  {id:'vert',  name:'Вертикальное',   sub:'вверх или вниз'},
+  {id:'over',  name:'Потолочное',     sub:'шов снизу, над головой'}
+];
+const WIRES = [
+  {id:'solid', name:'Сплошная',   sub:'с защитным газом'},
+  {id:'flux',  name:'Порошковая', sub:'самозащитная, без газа'}
+];
+const TECHS = [
+  {id:'connect', name:'Подключение', sub:'аппарата'},
+  {id:'move',    name:'Движения',   sub:'электрода'},
+  {id:'joints',  name:'Соединения', sub:'типы швов'},
+  {id:'defects', name:'Дефекты',    sub:'и защита'}
+];
+const THEMES = [
+  {id:'auto',     name:'Как в телефоне', sub:'', sw:'linear-gradient(90deg,#d9dee2 50%,#1c242c 50%)'},
+  {id:'light',    name:'Светлая',        sub:'', sw:'#eef0f2'},
+  {id:'dark',     name:'Тёмная',         sub:'', sw:'#27313a'},
+  {id:'weld',     name:'Сварка',         sub:'чёрная и жёлтая', sw:'linear-gradient(90deg,#0f0f0f 50%,#ffc800 50%)'},
+  {id:'blue',     name:'Синяя сталь',    sub:'', sw:'#3d9bff'},
+  {id:'green',    name:'Зелёная',        sub:'', sw:'#8bd450'},
+  {id:'red',      name:'Окалина',        sub:'оранжевая', sw:'#ff7a45'},
+  {id:'contrast', name:'Контраст',       sub:'для яркого света', sw:'linear-gradient(90deg,#fff 50%,#000 50%)'}
+];
+const FONTS = [
+  {id:'m',  name:'Обычный', sub:''},
+  {id:'l',  name:'Крупный', sub:''},
+  {id:'xl', name:'Очень крупный', sub:''}
+];
+const FSMAP = {m:'16px', l:'18px', xl:'20px'};
+const MOTIONS = [
+  {id:'on',  name:'Включены',  sub:''},
+  {id:'off', name:'Выключены', sub:'экономит заряд'}
+];
+const MODES = [
+  {id:'newbie', name:'Новичок',     sub:'больше советов, часть выборов сделана за вас'},
+  {id:'pro',    name:'Продвинутый', sub:'все настройки и расчёты'}
+];
+const A_D = [
+  {id:'auto', name:'Авто', sub:'по толщине'}, {id:'1.6', name:'1,6 мм', sub:''}, {id:'2', name:'2 мм', sub:''},
+  {id:'3', name:'3 мм', sub:''}, {id:'4', name:'4 мм', sub:''}, {id:'5', name:'5 мм', sub:''}
+];
+const A_EC = [
+  {id:'rutile', name:'Рутиловые', sub:'МР-3, АНО-21'},
+  {id:'basic',  name:'Основные',  sub:'УОНИ-13/55'}
+];
+const A_W = [
+  {id:'auto', name:'Авто', sub:''}, {id:'0.8', name:'0,8 мм', sub:''}, {id:'1', name:'1,0 мм', sub:''},
+  {id:'1.2', name:'1,2 мм', sub:''}, {id:'1.6', name:'1,6 мм', sub:''}
+];
+const A_GAS = [
+  {id:'mix', name:'Ar + CO₂', sub:'смесь, чище шов'},
+  {id:'co2', name:'CO₂',      sub:'дешевле, больше брызг'}
+];
+const A_GR = [
+  {id:'auto', name:'Авто', sub:'по толщине'}, {id:'none', name:'Без скоса', sub:''}, {id:'v', name:'V-образная', sub:''},
+  {id:'x', name:'X-образная', sub:'с двух сторон'}, {id:'u', name:'U-образная', sub:'криволинейная'}
+];
+/* Продвинутые параметры и их значения по умолчанию (для новичка всегда действуют значения по умолчанию) */
+const DEF = {a_d:'auto', a_ec:'rutile', a_w:'auto', a_gas:'mix', a_groove:'auto',
+  a_gap:0, a_passes:0, a_speed:0, a_maxI:0, a_duty:60, a_amb:20, a_parts:1};
+const ZERO_OFF = new Set(['a_gap','a_passes','a_speed','a_maxI']);
+const GROUPS = {proc:PROCS, mat:MATS, joint:JOINTS, pos:POSS, wire:WIRES, tech:TECHS, theme:THEMES, fs:FONTS, motion:MOTIONS,
+  mode:MODES, a_d:A_D, a_ec:A_EC, a_w:A_W, a_gas:A_GAS, a_groove:A_GR};
+const state = Object.assign({proc:'mma', mat:'steel', t:3, joint:'butt', pos:'down', wire:'solid', len:1,
+  tech:'move', theme:'auto', fs:'m', motion:'on', mode:null}, DEF);
+
+/* ---------- Настройки ---------- */
+const SKEY = 'svarka_settings_v1';
+(function(){
+  try{
+    const o = JSON.parse(localStorage.getItem(SKEY)||'{}');
+    if (THEMES.some(x=>x.id===o.theme)) state.theme = o.theme;
+    if (FSMAP[o.fs]) state.fs = o.fs;
+    if (o.motion==='on' || o.motion==='off') state.motion = o.motion;
+    if (o.mode==='newbie' || o.mode==='pro') state.mode = o.mode;
+    if (o.a) Object.keys(DEF).forEach(k=>{ if (o.a[k]!==undefined && typeof o.a[k]===typeof DEF[k]) state[k] = o.a[k]; });
+  }catch(e){}
+})();
+let lastMode = null;
+function applySettings(){
+  const h = document.documentElement;
+  if (state.theme==='auto') h.removeAttribute('data-theme'); else h.setAttribute('data-theme', state.theme);
+  if (state.motion==='off') h.setAttribute('data-motion','off'); else h.removeAttribute('data-motion');
+  h.setAttribute('data-mode', state.mode || 'newbie');
+  h.style.setProperty('--fs', FSMAP[state.fs]);
+  if (lastMode !== state.mode){
+    const mb = document.getElementById('more-box');
+    if (mb) mb.open = state.mode==='pro';
+    lastMode = state.mode;
+  }
+}
+function saveSettings(){
+  const a = {}; Object.keys(DEF).forEach(k=>{ a[k] = state[k]; });
+  try{ localStorage.setItem(SKEY, JSON.stringify({theme:state.theme, fs:state.fs, motion:state.motion, mode:state.mode, a})); }catch(e){}
+}
+let lastSummary = null;
+
+/* ---------- Вспомогательные ---------- */
+function interp(tbl, t){
+  if (t <= tbl[0][0]) return tbl[0].slice(1);
+  const last = tbl[tbl.length-1];
+  if (t >= last[0]) return last.slice(1);
+  for (let i=0;i<tbl.length-1;i++){
+    const a=tbl[i], b=tbl[i+1];
+    if (t>=a[0] && t<=b[0]){
+      const k=(t-a[0])/(b[0]-a[0]);
+      return a.slice(1).map((v,j)=> v+(b[j+1]-v)*k);
+    }
+  }
+}
+const r5   = x => Math.round(x/5)*5;
+const fmt  = x => String(Math.round(x*10)/10).replace('.',',');
+const fmt2 = x => String(Math.round(x*100)/100).replace('.',',');
+const fmtMm = L => Math.round(L*1000).toLocaleString('ru-RU')+' мм';
+const pickStd = (x, list) => list.reduce((p,c)=> Math.abs(c-x)<Math.abs(p-x)?c:p);
+const esc = s => String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const massStr = g => g>=1000 ? fmt2(g/1000)+' кг' : Math.round(g)+' г';
+function timeStr(m){
+  if (m<1) return '< 1 мин';
+  if (m<60) return Math.round(m)+' мин';
+  const h=Math.floor(m/60), mm=Math.round(m-h*60);
+  return h+' ч '+mm+' мин';
+}
+
+/* Параметры режима: для новичка всегда значения по умолчанию, для продвинутого — выбранные */
+const DENS = {steel:7.85, inox:7.9, alu:2.7};
+function A(k){ if (k==='a_parts') return state.a_parts; return state.mode==='pro' ? state[k] : DEF[k]; }
+function totalLen(){ return state.len*Math.max(1, A('a_parts')); }
+function grooveFor(t){
+  const g = A('a_groove');
+  if (g!=='auto') return g;
+  return t<6 ? 'none' : (t<=12 ? 'v' : 'x');
+}
+function gapFor(t){ const g=A('a_gap'); return g>0 ? g : (t<=4 ? 1.5 : 2); }
+/* Площадь сечения шва, мм² (грубая оценка) */
+function areaMm2(t, j){
+  if (j==='end') return 1.2*t+3;
+  if (j!=='butt') return 0.625*t*t+2;
+  const k = {none:0, v:0.58, x:0.29, u:0.35}[grooveFor(t)];
+  return k*t*t + gapFor(t)*t + 3 + 0.8*t;
+}
+function depG(t, mat){ return areaMm2(t, state.joint)*DENS[mat]*totalLen(); } // масса наплавленного металла, г
+function modFactor(){
+  return (state.joint==='tee' ? 1.1 : 1) * ({down:1, horiz:0.95, vert:0.9, over:0.85}[state.pos]);
+}
+function posJointNotes(proc, t){
+  const n=[];
+  if (state.joint==='tee') n.push('Тавровое соединение: катет шва примерно равен толщине тонкой детали, горелку или электрод держите под 45° к обеим плоскостям.'+(proc==='gas'?'':' Ток увеличен примерно на 10%.'));
+  if (state.joint==='corner') n.push('Угловое соединение: проварите кромку до корня, шов накладывайте с наружной стороны угла, горелку или электрод держите по биссектрисе угла.');
+  if (state.joint==='end') n.push('Торцовое соединение: шов идёт по кромкам, его делают на тонком металле (обычно до 3 мм), поэтому следите, чтобы не прожечь кромку.');
+  if (state.joint==='lap') n.push('Нахлёст: перекрытие не менее 3–5 толщин металла, дугу или пламя направляйте на кромку верхнего листа, чтобы не было подреза.');
+  if (state.joint==='butt' && t<6) n.push('Стык: оставьте зазор около 1–2 мм и прихватите детали в нескольких точках.');
+  if (state.pos!=='down'){
+    if (proc==='gas') n.push('Шов вне нижнего положения: возьмите наконечник на номер меньше и держите небольшую ванну, чтобы металл не стекал.');
+    else if (state.pos==='horiz') n.push('Горизонтальный шов на вертикальной плоскости: ток снижен примерно на 5%, электрод слегка наклоняйте вверх, чтобы ванна не стекала, а валики накладывайте снизу вверх.');
+    else if (state.pos==='vert') n.push('Вертикальный шов: ток снижен примерно на 10%, варите снизу вверх и держите небольшую ванну.');
+    else n.push('Потолочный шов: ток снижен примерно на 15%, ванну держите маленькой, а дугу короткой.');
+  }
+  return n;
+}
+function extraNotes(proc, t, mat){
+  const n = posJointNotes(proc, t);
+  if (state.joint==='butt'){
+    const g = grooveFor(t), auto = A('a_groove')==='auto';
+    if (g==='none' && t>=6) n.push('Без скоса кромок металл толще 6 мм насквозь не проварить. Выберите V- или X-образную разделку либо варите с двух сторон.');
+    if (g!=='none' && t<4) n.push('Для металла тоньше 4 мм скос кромок не нужен: достаточно зазора 1–2 мм.');
+    if (g!=='none' && auto) n.push('От 6 мм скосите кромки и варите в несколько проходов.');
+    if (g==='x') n.push('X-образная разделка: проходы чередуйте с одной и другой стороны, а корень с обратной стороны зачистите до чистого металла и заварите подварочным швом.');
+    if (g==='u') n.push('U-образная разделка требует меньше наплавленного металла, но её делают механической обработкой.');
+  } else if (t>=10 && (state.joint==='tee' || state.joint==='corner')){
+    n.push('На металле от 10 мм угловой и тавровый швы делают со скосом кромки и в несколько проходов.');
+  }
+  const amb = A('a_amb');
+  if (mat==='steel' && (amb<=0 || t>=25)) n.push('Сталь в таких условиях лучше подогреть до 100–150 °C. Между проходами не перегревайте её выше примерно 250 °C.');
+  if (mat==='inox' && t>=6) n.push('Температуру между проходами держите не выше 150 °C, иначе нержавейка сильно коробится и хуже сопротивляется коррозии.');
+  if (mat==='alu' && t>=10) n.push('Алюминий толщиной от 10 мм подогрейте до 100–150 °C, но не выше.');
+  return n;
+}
+function passArea(proc, d){
+  if (proc==='mma') return 1.3*d*d;
+  if (proc==='mig') return d>=1.2 ? 24 : 16;
+  if (proc==='tig') return 18;
+  return 24;
+}
+function passCount(proc, t, d){
+  const m = A('a_passes');
+  if (m>0) return Math.round(m);
+  let n = Math.max(1, Math.ceil(areaMm2(t, state.joint)/passArea(proc, d)));
+  if (proc==='mma' && t>=6) n = Math.max(n, 2);
+  return n;
+}
+function planFrom(n, rootTxt, fillTxt, capTxt, singleTxt){
+  if (n===1) return [['Проход 1', singleTxt || fillTxt]];
+  const p = [['Проход 1 · корневой', rootTxt]];
+  if (n>=3) p.push([n===3 ? 'Проход 2 · заполнение' : 'Проходы 2–'+(n-1)+' · заполнение', fillTxt]);
+  p.push(['Проход '+n+' · облицовочный', capTxt]);
+  p.push(['Между проходами', 'удалите шлак и брызги, осмотрите валик, начала и концы проходов смещайте']);
+  return p;
+}
+function dutyRow(lo, hi){
+  const m = A('a_maxI');
+  if (!(m>0)) return null;
+  const I = (lo+hi)/2, pv = Math.min(100, A('a_duty')*Math.pow(m/I,2));
+  return ['Нагрузка аппарата (ПВ)', Math.round(pv)+'%', '', pv>=100 ? 'можно варить непрерывно' : 'около '+Math.max(1,Math.round(pv/10))+' мин сварки из 10, затем перерыв'];
+}
+function nbTips(proc, mat, t, n){
+  const a = [
+    'Сначала сварите пробный шов на обрезке того же металла и той же толщины, а потом переходите к детали.',
+    'Заложите времени в 1,5–2 раза больше расчётного: у новичка много времени уходит на подготовку и зачистку.'
+  ];
+  if (proc==='mma'){
+    a.push('Для первых швов берите рутиловые электроды (МР-3, АНО-21) диаметром 3 мм: они лучше прощают ошибки.');
+    a.push('Следите за ванной, а не за электродом. Дуга должна быть короткой, примерно равной диаметру электрода.');
+    if (t<1.5) a.push('Тонкий металл электродом легко прожечь. Новичку проще попробовать полуавтомат.');
+  }
+  if (proc==='mig'){
+    a.push('Держите вылет проволоки 8–15 мм и ведите горелку ровно. Ровное потрескивание означает хорошую настройку.');
+    a.push('Закройте место сварки от сквозняка: ветер сдувает защитный газ и шов получается пористым.');
+  }
+  if (proc==='tig'){
+    a.push('Сначала отработайте движение горелки без присадки, потом добавляйте пруток. Металл должен быть идеально чистым.');
+    a.push('Не касайтесь вольфрамом ванны: если коснулись, его нужно заточить заново.');
+  }
+  if (proc==='gas'){
+    a.push('Начните с подбора пламени: нейтральное, с чётким ядром и без копоти. Перед зажиганием проверьте затворы и места соединений на утечку.');
+  }
+  if (mat==='alu') a.push('Алюминий капризный. Перед сваркой удалите оксидную плёнку щёткой и обезжирьте кромки.');
+  if (mat==='inox') a.push('Нержавейку не перегревайте: сваривайте короткими участками и давайте остыть.');
+  if (n>1) a.push('Этот металл варят в несколько проходов (по расчёту: '+n+'). Между проходами обязательно удаляйте шлак и брызги.');
+  return a;
+}
+const NB_CHECK = [
+  'Вы в робе и крагах, маска исправна, закрыты шея и руки.',
+  'Рядом нет горючего, под рукой огнетушитель.',
+  'Кромки зачищены и обезжирены, детали прихвачены.',
+  'Клемма массы закреплена на чистом металле рядом со швом.',
+  'Ток и полярность выставлены по приложению.',
+  'Электроды сухие (УОНИ прокалены), газ открыт, шланг не перегнут.',
+  'Есть обрезок для пробного шва.'
+];
+
+/* ---------- Расчёты ---------- */
+const MMA_D = [1.6, 2, 3, 4, 5];
+function calcMMA(t, mat){
+  if (mat==='alu') return {bad:'Алюминий электродом варят редко и плохо. Выберите аргонную сварку (TIG) или полуавтомат.'};
+  const basic = A('a_ec')==='basic' && mat==='steel';
+  const f = modFactor()*(basic?0.95:1)*(mat==='inox'?0.85:1);
+  const rng = dd=>{ const I=(20+6*dd)*dd*f; return [r5(I*0.88), r5(I*1.12)]; };
+  const manual = A('a_d')!=='auto';
+  let d;
+  if (manual) d = Number(A('a_d'));
+  else if (t<=1.5) d=1.6; else if (t<=2.5) d=2; else if (t<=4) d=3; else if (t<=8) d=4; else d=5;
+  const dcap = {down:5, horiz:4, vert:4, over:3}[state.pos];
+  let capped = false;
+  if (d>dcap){ d=dcap; capped=true; }
+  const maxI = A('a_maxI');
+  let [lo, hi] = rng(d), limited = false;
+  if (maxI>0 && !manual){
+    while (hi>maxI && MMA_D.indexOf(d)>0){ d = MMA_D[MMA_D.indexOf(d)-1]; limited=true; [lo, hi] = rng(d); }
+  }
+  const n = passCount('mma', t, d);
+  const dr = Math.min(d, 3), [rl, rh] = rng(dr), mid = r5((lo+hi)/2);
+  const plan = planFrom(n,
+    'Ø'+fmt(dr)+' мм, '+rl+'–'+rh+' А, тонкий валик без колебаний',
+    'Ø'+fmt(d)+' мм, '+lo+'–'+hi+' А, колебания не шире трёх диаметров',
+    'Ø'+fmt(d)+' мм, '+lo+'–'+mid+' А, колебания шире, без задержки в центре',
+    'Ø'+fmt(d)+' мм, '+lo+'–'+hi+' А');
+  const notes = [];
+  if (t<1.5) notes.push('Металл тоньше 1,5 мм электродом легко прожечь. Лучше взять полуавтомат или TIG.');
+  if (capped) notes.push('В этом положении диаметр электрода ограничен '+dcap+' мм, поэтому шов нужно делать в несколько проходов.');
+  if (limited) notes.push('Диаметр электрода уменьшен, чтобы ток не превышал возможностей вашего аппарата ('+maxI+' А). Проходов станет больше.');
+  else if (maxI>0 && hi>maxI) notes.push('Ток режима ('+hi+' А) выше максимального тока вашего аппарата ('+maxI+' А). Возьмите электрод тоньше и варите в несколько проходов.');
+  else if (maxI<=0 && hi>160) notes.push('Проверьте максимальный ток вашего аппарата: бытовые инверторы часто дают только 160–200 А. Если тока не хватает, возьмите электрод тоньше и варите в несколько проходов.');
+  if (basic) notes.push('Электроды УОНИ перед работой прокаливают по паспорту, обычно около часа при 350–400 °C. Варить нужно на обратной полярности и короткой дугой.');
+  notes.push('Дугу держите короткой: длина примерно равна диаметру электрода.');
+  notes.push(...extraNotes('mma', t, mat));
+
+  const area = areaMm2(t, state.joint), dep = depG(t, mat), Iav = (lo+hi)/2, L = totalLen();
+  const pc = Math.PI*d*d/4*350*7.85/1000*1.3;   // масса одного электрода длиной 350 мм, г
+  const need = dep*1.6;                           // с огарками и потерями
+  let arcMin = dep/(9*Iav)*60;                    // коэффициент наплавки около 9 г/(А·ч)
+  const spd = A('a_speed');
+  if (spd>0) arcMin = n*L*1000/spd;
+  const total = arcMin/0.5;
+  const rows = [
+    ['Сварочный ток', lo+'–'+hi+' А', 'big', mat==='steel' ? 'постоянный ток (МР-3 и АНО-21 допускают и переменный)' : 'постоянный ток'],
+    ['Диаметр электрода', fmt(d)+' мм', 'big', ''],
+    ['Количество проходов', String(n), 'big', n===1 ? 'шов в один проход' : 'корень, заполнение, облицовка'],
+    ['Электроды', mat==='steel'
+      ? (basic ? 'УОНИ-13/55 (основное покрытие)' : 'МР-3 или АНО-21 (рутиловое покрытие)')
+      : 'ЭА-395/9, ОЗЛ-6 или ЦЛ-11', '',
+      mat==='steel'
+      ? (basic ? 'прочные ответственные швы, нужна прокалка' : 'проще в работе, шлак легко отбивается')
+      : 'подбирайте по марке стали, прокалите перед работой'],
+    ['Полярность', 'обратная', '', mat==='steel'
+      ? (basic ? 'электрод «+», масса «−» (обязательно для УОНИ)' : 'электрод «+», масса «−» (МР-3 и АНО-21 варят на любой полярности)')
+      : 'электрод «+», масса «−» (или по паспорту электродов)'],
+    ['Расход электродов', massStr(need)+' (≈ '+Math.ceil(need/pc)+' шт.)', '', 'на '+fmtMm(L)+' шва, с учётом огарков и потерь'],
+    ['Время сварки с паузами', '≈ '+timeStr(total), '', 'горение дуги ≈ '+timeStr(arcMin)+', остальное паузы']
+  ];
+  const dr2 = dutyRow(lo, hi); if (dr2) rows.push(dr2);
+  const how = [
+    'Сечение шва: '+fmt(area)+' мм² (зависит от соединения, разделки и зазора).',
+    'Масса наплавленного металла: сечение × плотность × длина = '+Math.round(dep)+' г.',
+    'Электроды: масса наплавки × 1,6 (огарки и потери на разбрызгивание) = '+massStr(need)+'.',
+    'Время горения дуги: масса ÷ (9 г/(А·ч) × '+Math.round(Iav)+' А) = '+timeStr(arcMin)+(spd>0 ? ' (по заданной скорости '+spd+' мм/мин)' : '')+'. С паузами (ПВ около 50%) = '+timeStr(total)+'.',
+    'Проходы: сечение ÷ площадь одного прохода ('+fmt(passArea('mma', d))+' мм²) = '+n+'.',
+    'Ток: (20 + 6·d)·d с поправками на положение, соединение, покрытие и металл; диапазон ±12%.'
+  ];
+  return {rows, notes, gauge:{lo, hi, max:300}, plan, n, how, tips:nbTips('mma', mat, t, n),
+    data:{eKg:need/1000, wKg:0, gasL:0, acetL:0, oxyL:0, arcMin, totalMin:total, Iav, U:20+0.04*Iav, n, L}};
+}
+
+const MIG_TBL = [ // t, Iмин, Iмакс, Uмин, Uмакс
+  [0.8,40,60,16,17],[1,50,70,16.5,17.5],[1.5,70,95,17,18.5],[2,90,120,18,19.5],
+  [3,120,160,19,21],[4,150,200,20,22],[5,180,230,21,24],[6,200,260,22,26],
+  [8,230,300,24,28],[10,260,320,26,30],[12,280,340,27,31]
+];
+function calcMIG(t, mat){
+  const flux = state.wire==='flux' && mat==='steel';
+  const co2 = !flux && mat==='steel' && A('a_gas')==='co2';
+  const v = interp(MIG_TBL, t);
+  const f = (mat==='inox' ? 0.9 : 1) * modFactor();
+  const du = (mat==='alu' ? 1 : 0) + (state.pos!=='down' ? 1 : 0) - (co2 ? 1.5 : 0);
+  const lo=r5(v[0]*f), hi=r5(v[1]*f);
+  const ulo=fmt(v[2]-du), uhi=fmt(v[3]-du);
+  let d;
+  if (A('a_w')!=='auto') d = Number(A('a_w'));
+  else if (flux) d = t<=3 ? 0.9 : 1.2;
+  else if (mat==='alu') d = t<=3 ? 1.0 : 1.2;
+  else d = t<=2.5 ? 0.8 : (t<=4 ? 1.0 : 1.2);
+  const wire = flux ? 'порошковая самозащитная (E71T-GS)'
+             : mat==='steel' ? 'Св-08Г2С (омеднённая)'
+             : mat==='inox'  ? 'ER308LSi (под нержавейку)'
+             : 'ER5356 или ER4043';
+  const gas = flux ? 'не нужен'
+            : mat==='steel' ? (co2 ? 'углекислота CO₂, 8–15 л/мин' : 'смесь Ar+CO₂ (82/18), 8–15 л/мин')
+            : mat==='inox'  ? 'аргон + 2% CO₂, 10–15 л/мин'
+            : 'чистый аргон, 12–18 л/мин';
+  const n = passCount('mig', t, d);
+  const m = r5((lo+hi)/2);
+  const plan = planFrom(n,
+    lo+'–'+m+' А, напряжение у нижней границы, шов без колебаний',
+    m+'–'+hi+' А, умеренные колебания, слой не толще 3–4 мм',
+    lo+'–'+m+' А, колебания шире, чтобы красиво закрыть шов',
+    lo+'–'+hi+' А');
+  const notes = [];
+  if (t<0.8) notes.push('Тоньше 0,8 мм полуавтоматом легко прожечь. Лучше взять TIG.');
+  if (flux) notes.push('Порошковая проволока даёт шлак (его нужно отбивать) и больше дыма, зато работает на ветру и без баллона. Аппарат должен уметь менять полярность.');
+  else if (co2) notes.push('В чистом CO₂ больше брызг и жёстче дуга. Напряжение в режиме увеличено на 1,5 В.');
+  else if (mat==='steel') notes.push('В чистом CO₂ больше брызг, со смесью шов аккуратнее.');
+  if (mat==='alu') notes.push('Алюминиевая проволока мягкая: нужны U-образные ролики, тефлоновый канал и короткая горелка (или горелка со своей катушкой).');
+  if (mat==='inox') notes.push('Не перегревайте шов: нержавейка плохо проводит тепло и сильно «ведёт» (коробится).');
+  const maxI = A('a_maxI');
+  if (maxI>0 && hi>maxI) notes.push('Ток режима ('+hi+' А) выше максимального тока вашего аппарата ('+maxI+' А). Варите в несколько проходов на меньшем токе.');
+  notes.push(...extraNotes('mig', t, mat));
+
+  const alpha = flux ? 13 : 14;                       // коэффициент наплавки, г/(А·ч)
+  const gpm = Math.PI*d*d/4*DENS[mat];                // масса одного метра проволоки, г
+  const flo = alpha*lo/60/gpm, fhi = alpha*hi/60/gpm; // подача, м/мин
+  const area = areaMm2(t, state.joint), dep = depG(t, mat), Iav = (lo+hi)/2, L = totalLen();
+  let arcMin = dep/(alpha*Iav)*60;
+  const spd = A('a_speed');
+  if (spd>0) arcMin = n*L*1000/spd;
+  const total = arcMin/0.65;
+  const wireG = dep*(flux ? 1.2 : 1.1);
+  const gasFlow = mat==='alu' ? 15 : 12;
+  const rows = [
+    ['Сварочный ток', lo+'–'+hi+' А', 'big', 'постоянный ток'],
+    ['Напряжение дуги', ulo+'–'+uhi+' В', 'big', 'скорость подачи подбирайте так, чтобы дуга потрескивала ровно'],
+    ['Количество проходов', String(n), 'big', n===1 ? 'шов в один проход' : 'корень, заполнение, облицовка'],
+    ['Скорость подачи проволоки', fmt(flo)+'–'+fmt(fhi)+' м/мин', '', 'ориентир для настройки, уточните пробным швом'],
+    ['Сварочная проволока', fmt(d)+' мм', '', wire],
+    ['Защитный газ', gas, '', ''],
+    ['Полярность', flux ? 'прямая' : 'обратная', '', flux ? 'горелка «−», масса «+»' : 'горелка «+», масса «−»'],
+    ['Расход проволоки', massStr(wireG), '', 'на '+fmtMm(L)+' шва, с учётом потерь']
+  ];
+  if (!flux) rows.push(['Расход газа', Math.round(gasFlow*arcMin)+' л', '', 'только на время горения дуги']);
+  rows.push(['Время сварки с паузами', '≈ '+timeStr(total), '', 'горение дуги ≈ '+timeStr(arcMin)+', остальное паузы']);
+  const dr2 = dutyRow(lo, hi); if (dr2) rows.push(dr2);
+  const how = [
+    'Сечение шва: '+fmt(area)+' мм².',
+    'Масса наплавленного металла: '+Math.round(dep)+' г. Проволока: ×'+(flux?'1,2':'1,1')+' (потери) = '+massStr(wireG)+'.',
+    'Подача: коэффициент наплавки '+alpha+' г/(А·ч) × ток ÷ масса метра проволоки ('+fmt2(gpm)+' г/м) = '+fmt(flo)+'–'+fmt(fhi)+' м/мин.',
+    'Время горения дуги: '+timeStr(arcMin)+(spd>0 ? ' (по заданной скорости '+spd+' мм/мин)' : '')+'. С паузами (ПВ около 65%) = '+timeStr(total)+'.',
+    'Проходы: сечение ÷ площадь одного прохода ('+fmt(passArea('mig', d))+' мм²) = '+n+'.'
+  ];
+  return {rows, notes, gauge:{lo, hi, max:350}, plan, n, how, tips:nbTips('mig', mat, t, n),
+    data:{eKg:0, wKg:wireG/1000, gasL:flux ? 0 : gasFlow*arcMin, acetL:0, oxyL:0, arcMin, totalMin:total, Iav, U:(v[2]+v[3])/2-du, n, L}};
+}
+
+const TIG_STEEL = [[0.5,15,30],[1,30,50],[1.5,50,75],[2,70,100],[3,100,140],[4,130,180],[5,160,210],[6,190,250],[8,230,300]];
+const TIG_ALU   = [[1,40,70],[2,80,120],[3,110,160],[4,150,200],[5,180,240],[6,200,280],[8,250,330]];
+function calcTIG(t, mat){
+  const alu = mat==='alu';
+  const v = interp(alu?TIG_ALU:TIG_STEEL, t);
+  const f = (mat==='inox' ? 0.85 : 1) * modFactor();
+  const lo=r5(v[0]*f), hi=r5(v[1]*f);
+  let w;
+  if (alu) w = t<=1.5 ? 1.6 : (t<=4 ? 2.4 : 3.2);
+  else w = t<=1.2 ? 1.0 : (t<=3 ? 1.6 : (t<=6 ? 2.4 : 3.2));
+  let fd;
+  if (alu) fd = t<=2 ? 2.0 : (t<=4 ? 3.0 : 4.0);
+  else fd = t<=1.5 ? 1.6 : (t<=3 ? 2.0 : (t<=6 ? 2.4 : 3.0));
+  const filler = mat==='steel' ? 'Св-08Г2С или ER70S-2' : mat==='inox' ? 'ER308L' : 'ER4043 или ER5356';
+  const tung = alu ? 'WL-20 или WZ-8' : 'WL-20 или WC-20';
+  const flow = t>=6 ? 11 : 8;
+  const gas = t>=6 ? 'аргон, 10–12 л/мин' : 'аргон, 6–10 л/мин';
+  const n = passCount('tig', t, fd);
+  const m = r5((lo+hi)/2);
+  const plan = planFrom(n,
+    lo+'–'+m+' А, корень с присадкой по касанию',
+    m+'–'+hi+' А, колебания небольшие, присадку подавайте ровно',
+    lo+'–'+m+' А, облицовка с мелкой чешуйкой',
+    lo+'–'+hi+' А');
+  const notes = [];
+  if (t<0.8) notes.push('Для очень тонкого металла включите импульсный режим и держите минимальный ток.');
+  if (t>8) notes.push('Больше 8 мм TIG используют для корневого прохода, остальное лучше добирать другим способом или в несколько проходов.');
+  if (mat==='inox') notes.push('Защищайте обратную сторону шва аргоном (поддув), иначе корень шва «сахарится».');
+  if (alu) notes.push('Перед сваркой удалите оксидную плёнку металлической щёткой и обезжирьте. Для алюминия нужен аппарат с переменным током.');
+  if (!alu) notes.push('Вольфрам затачивайте вдоль оси на конус, вылет из сопла 3–5 мм.');
+  const maxI = A('a_maxI');
+  if (maxI>0 && hi>maxI) notes.push('Ток режима ('+hi+' А) выше максимального тока вашего аппарата ('+maxI+' А). Варите в несколько проходов на меньшем токе.');
+  notes.push(...extraNotes('tig', t, mat));
+
+  const area = areaMm2(t, state.joint), dep = depG(t, mat), Iav = (lo+hi)/2, L = totalLen();
+  let arcMin = dep/(5*Iav)*60;                  // коэффициент наплавки TIG около 5 г/(А·ч)
+  const spd = A('a_speed');
+  if (spd>0) arcMin = n*L*1000/spd;
+  const total = arcMin/0.5;
+  const fillerG = dep*1.1;
+  const rows = [
+    ['Сварочный ток', lo+'–'+hi+' А', 'big', alu ? 'переменный ток (AC)' : 'постоянный ток (DC)'],
+    ['Вольфрамовый электрод', fmt(w)+' мм', 'big', tung],
+    ['Количество проходов', String(n), 'big', n===1 ? 'шов в один проход' : 'корень, заполнение, облицовка'],
+    ['Присадочный пруток', fmt(fd)+' мм', '', filler],
+    ['Защитный газ', gas, '', ''],
+    ['Полярность', alu ? 'переменный ток' : 'прямая', '', alu ? 'AC, подбирайте баланс очистки' : 'горелка «−», масса «+»'],
+    ['Расход присадки', massStr(fillerG), '', 'на '+fmtMm(L)+' шва, с учётом потерь'],
+    ['Расход аргона', Math.round(flow*arcMin)+' л', '', 'только на время горения дуги'],
+    ['Время сварки с паузами', '≈ '+timeStr(total), '', 'горение дуги ≈ '+timeStr(arcMin)+', остальное паузы']
+  ];
+  const dr2 = dutyRow(lo, hi); if (dr2) rows.push(dr2);
+  const how = [
+    'Сечение шва: '+fmt(area)+' мм². Масса наплавленного металла: '+Math.round(dep)+' г.',
+    'Присадка: ×1,1 (потери) = '+massStr(fillerG)+'.',
+    'Время горения дуги: масса ÷ (5 г/(А·ч) × '+Math.round(Iav)+' А) = '+timeStr(arcMin)+(spd>0 ? ' (по заданной скорости '+spd+' мм/мин)' : '')+'. С паузами (ПВ около 50%) = '+timeStr(total)+'.',
+    'Аргон: '+flow+' л/мин × время горения дуги = '+Math.round(flow*arcMin)+' л.',
+    'Проходы: сечение ÷ площадь одного прохода ('+fmt(passArea('tig', fd))+' мм²) = '+n+'.'
+  ];
+  return {rows, notes, gauge:{lo, hi, max:350}, plan, n, how, tips:nbTips('tig', mat, t, n),
+    data:{eKg:0, wKg:fillerG/1000, gasL:flow*arcMin, acetL:0, oxyL:0, arcMin, totalMin:total, Iav, U:10+0.04*Iav, n, L}};
+}
+
+function calcGas(t, mat){
+  if (t>18) return {bad:'Газовой сваркой металл толще 15–18 мм не варят. Выберите электродную сварку или полуавтомат.'};
+  let tip;
+  if (t<=0.5) tip=0; else if (t<=1.5) tip=1; else if (t<=2.5) tip=2; else if (t<=4) tip=3;
+  else if (t<=7) tip=4; else if (t<=11) tip=5; else tip=6;
+  const left = t<=5; // левый способ до 3–5 мм, толще — правый
+  const wd = pickStd(left ? t/2+1 : t/2, [1,1.6,2,2.5,3,4,5,6]);
+  const perMm = mat==='steel' ? [100,130] : [75,90];
+  const lo = Math.round(perMm[0]*t/10)*10, hi = Math.round(perMm[1]*t/10)*10;
+  const wire = mat==='steel' ? 'Св-08 или Св-08А'
+             : mat==='inox' ? 'Св-04Х19Н9 (под нержавейку) + флюс'
+             : 'АК или АД1 + флюс АН-А4';
+  const flame = mat==='steel' ? 'нейтральное'
+              : mat==='inox' ? 'с небольшим избытком ацетилена'
+              : 'нейтральное или чуть ацетиленовое';
+  const n = passCount('gas', t, wd);
+  const plan = planFrom(n,
+    'наконечник № '+Math.max(0,tip-1)+', корень без колебаний',
+    'наконечник № '+tip+', слой не толще 3–4 мм',
+    'наконечник № '+tip+', ровная облицовка',
+    'наконечник № '+tip);
+  const notes = [
+    'Металл до 3–5 мм обычно варят левым способом (горелка идёт справа налево), толще: правым.',
+    'Диаметр проволоки взят по формуле: левый способ — «толщина ÷ 2 + 1 мм», правый — «толщина ÷ 2».'
+  ];
+  if (mat!=='steel') notes.push('Для этого металла нужен флюс: наносите его на кромки и присадку, после сварки смойте горячей водой.');
+  if (t>15) notes.push('Свыше 15 мм газовая сварка очень медленная и даёт сильный перегрев.');
+  notes.push(...extraNotes('gas', t, mat));
+
+  const area = areaMm2(t, state.joint), dep = depG(t, mat), L = totalLen();
+  let min = 5*t*L;                               // скорость около 12/t м/ч
+  const spd = A('a_speed');
+  if (spd>0) min = n*L*1000/spd;
+  const acet = (lo+hi)/2*min/60;
+  const rows = [
+    ['Номер наконечника горелки', '№ '+tip, 'big', 'по таблице вашей горелки'],
+    ['Расход ацетилена', lo+'–'+hi+' л/ч', 'big', ''],
+    ['Количество проходов', String(n), 'big', n===1 ? 'шов в один проход' : 'корень, заполнение, облицовка'],
+    ['Присадочная проволока', fmt(wd)+' мм', '', wire],
+    ['Пламя', flame, '', ''],
+    ['Давление газов', 'по паспорту горелки', '', 'обычно кислород 0,2–0,4 МПа, ацетилен 0,02–0,05 МПа'],
+    ['Время сварки с паузами', '≈ '+timeStr(min), '', 'на '+fmtMm(L)+' шва'],
+    ['Ацетилен на весь шов', Math.round(acet)+' л', '', 'кислорода нужно примерно в 1,1–1,2 раза больше'],
+    ['Расход проволоки', massStr(dep*1.1), '', 'с учётом потерь']
+  ];
+  const how = [
+    'Сечение шва: '+fmt(area)+' мм². Масса наплавленного металла: '+Math.round(dep)+' г. Проволока: ×1,1.',
+    'Время: около 5 мин на каждый миллиметр толщины на 1000 мм шва = '+timeStr(min)+(spd>0 ? ' (по заданной скорости '+spd+' мм/мин)' : '')+'.',
+    'Ацетилен: средний расход ('+Math.round((lo+hi)/2)+' л/ч) × время = '+Math.round(acet)+' л.',
+    'Проходы: сечение ÷ площадь одного прохода ('+fmt(passArea('gas', wd))+' мм²) = '+n+'.'
+  ];
+  return {rows, notes, plan, n, how, tips:nbTips('gas', mat, t, n),
+    data:{eKg:0, wKg:dep*1.1/1000, gasL:0, acetL:acet, oxyL:acet*1.15, arcMin:min, totalMin:min, Iav:0, U:0, n, L}};
+}
+
+/* ---------- Подключение ---------- */
+const CONNECT = {
+  mma:{
+    polar:[['Ток','постоянный (DC), у некоторых электродов допустим и переменный'],
+           ['Электрод','«+» (обратная полярность) для электродов УОНИ'],
+           ['Масса','«−»']],
+    steps:[
+      'Выключите аппарат и наденьте маску, краги и робу.',
+      'Зачистите место на изделии и закрепите клемму массы так, чтобы контакт был плотным.',
+      'Вставьте электрододержатель в нужное гнездо: «+» для электродов УОНИ, кабель массы в «−». Если на электродах написана другая полярность, следуйте ей.',
+      'Включите аппарат и выставьте ток по диаметру электрода.',
+      'Зажмите электрод в держателе, зажгите дугу касанием или чирканием по металлу.',
+      'Ведите шов, наклонив электрод на 70–80° углом назад, дугу держите короткой.',
+      'Закончив, выключите аппарат, остывший шов отбейте от шлака молотком.'
+    ]},
+  mig:{
+    polar:[['Сплошная проволока','горелка «+», масса «−» (обратная полярность)'],
+           ['Порошковая проволока','горелка «−», масса «+», газ не нужен'],
+           ['Газ','CO₂ или смесь на редуктор с расходомером']],
+    steps:[
+      'Выключите аппарат. Подсоедините горелку к евроразъёму.',
+      'Подключите кабель массы и закрепите клемму на чистом металле изделия.',
+      'Проверьте полярность по типу проволоки (см. выше) и при необходимости поменяйте силовые кабели.',
+      'Установите баллон с редуктором и присоедините газовый шланг к аппарату.',
+      'Поставьте катушку с проволокой, подберите ролик по диаметру проволоки (V-образный для стали, U-образный для алюминия, для порошковой — рифлёный) и затяните прижим умеренно.',
+      'Замените контактный наконечник под диаметр проволоки, заправьте проволоку в канал и протяните кнопкой.',
+      'Выставьте напряжение и скорость подачи, откройте газ и проверьте пробным швом. Вылет проволоки 8–15 мм.'
+    ]},
+  tig:{
+    polar:[['Сталь, нержавейка','горелка «−», масса «+» (DC, прямая полярность)'],
+           ['Алюминий','переменный ток (AC)'],
+           ['Газ','аргон, расход 6–12 л/мин']],
+    steps:[
+      'Выключите аппарат. Присоедините горелку к «−» (или к разъёму TIG) и кабель массы к «+».',
+      'Подключите газовый шланг: аргон от баллона через редуктор к аппарату или горелке.',
+      'Выберите вольфрам по току, заточите вдоль оси на конус и вставьте в цангу так, чтобы выступ из сопла был 3–5 мм.',
+      'Закрепите массу на чистом металле, зачистите и обезжирьте кромки.',
+      'Выберите режим: DC для стали и нержавейки, AC для алюминия. Выставьте ток и время продувки газа.',
+      'Зажгите дугу бесконтактно (осциллятор) или методом Lift-TIG, при необходимости педалью регулируйте ток.',
+      'Присадку подавайте под малым углом спереди ванны. В конце сварки подержите газ над остывающим швом.'
+    ]},
+  gas:{
+    polar:[['Баллоны','кислород (синий) и ацетилен (белый)'],
+           ['Шланги','кислородный синий, ацетиленовый красный'],
+           ['Защита','на каждой линии предохранительный затвор']],
+    steps:[
+      'Закрепите баллоны от падения. На кислородной арматуре не должно быть масла и жира.',
+      'Установите редукторы: кислородный и ацетиленовый. Нельзя менять их местами.',
+      'Присоедините шланги и затворы, затем горелку. Проверьте соединения мыльным раствором на утечку.',
+      'Подберите наконечник по толщине металла и установите нужное рабочее давление по паспорту горелки.',
+      'Зажигание: чуть откройте кислородный вентиль на горелке, затем ацетиленовый, поднесите искру или зажигалку.',
+      'Отрегулируйте пламя: уберите копоть, добавив кислорода (или уменьшив ацетилен), и добейтесь ядра с чёткими краями (нейтральное пламя).',
+      'Выключение: сначала закройте ацетиленовый вентиль, затем кислородный, потом перекройте баллоны и сбросьте давление.'
+    ]}
+};
+
+/* ---------- Справочник ---------- */
+const TYPES = [
+  {n:'Ручная дуговая (MMA)', a:'Дуга горит между покрытым электродом и изделием. Покрытие плавится и образует шлак и газовую защиту.',
+   b:'Плюсы: недорогой аппарат, работает на ветру и в полевых условиях, любое пространственное положение.\nМинусы: шлак нужно отбивать, сложно варить тонкий металл, требует навыка.'},
+  {n:'Полуавтомат (MIG/MAG)', a:'Проволока подаётся автоматически, дуга защищена газом (MIG: инертный аргон, MAG: активный, например CO₂). Порошковая проволока работает и без газа.',
+   b:'Плюсы: высокая скорость, чистый шов, легко освоить.\nМинусы: нужен баллон с газом (кроме порошковой проволоки), плохо работает на сквозняке, оборудование сложнее.'},
+  {n:'Аргонная (TIG)', a:'Дуга горит между неплавящимся вольфрамовым электродом и деталью в аргоне, присадка подаётся вручную.',
+   b:'Плюсы: самый аккуратный шов, подходит для тонкого металла, нержавейки и алюминия.\nМинусы: низкая скорость, нужен высокий навык и чистая поверхность.'},
+  {n:'Газовая', a:'Металл плавится пламенем горелки, где горит ацетилен в кислороде. Присадочная проволока подаётся отдельно.',
+   b:'Плюсы: не нужно электричество, удобно греть и править металл, подходит для тонкого металла.\nМинусы: большой нагрев и коробление, низкая производительность, баллоны требуют строгой техники безопасности.'}
+];
+const DEFECTS = [
+  {n:'Поры', lc:'Разрез шва', lt:'Вид сверху',
+   look:'Мелкие отверстия и пустоты. На поверхности они выглядят как проколы иглой, внутри шва их видно только в изломе или на снимке.',
+   c:'Влага или ржавчина на кромках, мало газа, сквозняк, грязная проволока, длинная дуга, сырые электроды.',
+   f:'Зачистите и просушите металл, проверьте расход газа, закройте место от ветра, прокалите электроды. Участок с порами вышлифуйте и заварите заново.'},
+  {n:'Непровар', lc:'Разрез шва', lt:'Вид сверху',
+   look:'Кромки или корень не расплавились, и между швом и деталью остаётся щель. Снаружи шов может выглядеть нормально, дефект виден в разрезе или с обратной стороны.',
+   c:'Слишком малый ток, быстрое движение, неправильный угол горелки или электрода, нет зазора, нет скоса кромок.',
+   f:'Увеличьте ток, ведите горелку медленнее, оставьте зазор или сделайте скос кромок. Для толстого металла варите в несколько проходов.'},
+  {n:'Подрез', lc:'Разрез шва', lt:'Вид сверху',
+   look:'Канавка в основном металле вдоль края шва, как будто металл «выели». Она уменьшает сечение детали и концентрирует напряжение.',
+   c:'Слишком большой ток или напряжение, длинная дуга, неверный наклон электрода, слишком быстрое ведение.',
+   f:'Уменьшите ток, укоротите дугу, задержитесь на краях шва. Небольшие подрезы можно подварить тонким валиком.'},
+  {n:'Прожог', lc:'Разрез шва', lt:'Вид сверху',
+   look:'Сквозное отверстие в металле или провисшие капли металла с обратной стороны. Края отверстия оплавленные, шов в этом месте прерывается.',
+   c:'Большой ток для тонкого металла, медленное движение, большой зазор, долгая задержка на одном месте.',
+   f:'Снизите ток, ведите быстрее, используйте медную подкладку или импульсный режим. Отверстие заваривают короткими прихватками с остыванием.'},
+  {n:'Брызги', lc:'Разрез шва', lt:'Вид сверху',
+   look:'Застывшие капли металла рядом со швом, приваренные к поверхности. Их приходится сбивать или шлифовать.',
+   c:'Высокое напряжение, неподходящий газ (чистый CO₂), длинный вылет проволоки, влажные электроды, неверная полярность.',
+   f:'Подберите напряжение, перейдите на смесь Ar+CO₂, сократите вылет, прокалите электроды. Перед сваркой нанесите антибрызговое средство.'},
+  {n:'Трещины', lc:'Разрез шва', lt:'Вид сверху',
+   look:'Тонкие линии вдоль или поперёк шва, иногда видны только через лупу. Это самый опасный дефект: трещина растёт под нагрузкой.',
+   c:'Резкое остывание, много углерода в стали, жёсткое закрепление деталей, неподходящая присадка, незаваренный кратер.',
+   f:'Подогрейте толстый металл, дайте остыть медленно, подберите присадку под марку стали. Трещину засверлите по концам, вырубите и заварите.'},
+  {n:'Коробление', lc:'Вид сбоку', lt:'Вид сверху',
+   look:'Деталь искривлена: листы приподнимаются у краёв, а длинные швы дают изгиб всей заготовки.',
+   c:'Неравномерный нагрев, слишком большой ток, длинный непрерывный шов, слабое закрепление.',
+   f:'Варите прихватками, чередуйте стороны, используйте обратноступенчатый шов и струбцины. Править деталь можно нагревом после остывания.'},
+  {n:'Шлаковые включения', lc:'Разрез шва', lt:'Вид сверху',
+   look:'Тёмные неметаллические вкрапления внутри шва или на его поверхности. Они ослабляют шов и дают непровар.',
+   c:'Плохая зачистка шлака между проходами, малый ток, слишком быстрое движение, глубокая узкая разделка.',
+   f:'Тщательно отбивайте шлак и зачищайте щёткой каждый проход, увеличьте ток, делайте валики шире и переплавляйте кромки.'},
+  {n:'Наплыв', lc:'Разрез шва', lt:'Вид сверху',
+   look:'Металл шва натёк на основной металл и не сплавился с ним. Образуется валик с резким переходом, под которым есть непровар.',
+   c:'Слишком малый ток или скорость, неверный угол электрода, слишком большая ванна на вертикальном или горизонтальном шве.',
+   f:'Увеличьте ток, ведите быстрее, держите правильный угол и уменьшите размер ванны. Наплыв срежьте шлифмашиной и заварите заново.'},
+  {n:'Незаваренный кратер', lc:'Продольный разрез', lt:'Вид сверху',
+   look:'Углубление в конце шва, часто с радиальными трещинами. Оно ослабляет шов в самом нагруженном месте.',
+   c:'Резкий обрыв дуги в конце шва без заварки кратера.',
+   f:'Задержитесь в конце шва и заварите кратер: отведите электрод назад по шву или плавно снизьте ток (в TIG педалью или спадом тока).'}
+];
+function dfRip(x0, x1, y0, y1, step){
+  let s = '';
+  for (let x=x0; x<x1; x+=step) s += `<path class="rip" d="M${x} ${y0}Q${x+4} ${(y0+y1)/2} ${x} ${y1}"/>`;
+  return s;
+}
+const DF_PLATES = '<path class="pl" d="M6 24H38L44 50H6Z"/><path class="pl" d="M94 24H62L56 50H94Z"/>';
+const DF_WELD   = '<path class="wd" d="M38 24Q50 13 62 24L56 50Q50 55 44 50Z"/>';
+const DF_TPLATE = '<path class="pl" d="M4 8H96V58H4Z"/>';
+const DF_TBEAD  = '<path class="wd" d="M4 24H96V42H4Z"/>' + dfRip(10, 92, 24, 42, 8);
+const DF_DRAW = {
+ 'Хороший шов': {c: DF_PLATES+DF_WELD, t: DF_TPLATE+DF_TBEAD},
+ 'Поры': {
+  c: DF_PLATES+DF_WELD+'<circle class="hole" cx="46" cy="31" r="2.6"/><circle class="hole" cx="55" cy="36" r="2.2"/><circle class="hole" cx="49" cy="41" r="2"/><circle class="hole" cx="53" cy="27" r="1.6"/><circle class="hole" cx="51" cy="46" r="1.6"/>',
+  t: DF_TPLATE+DF_TBEAD+'<circle class="hole" cx="18" cy="31" r="2.2"/><circle class="hole" cx="38" cy="36" r="1.8"/><circle class="hole" cx="55" cy="29" r="2.4"/><circle class="hole" cx="70" cy="37" r="2"/><circle class="hole" cx="86" cy="31" r="1.8"/>'},
+ 'Непровар': {
+  c: DF_PLATES+'<path class="wd" d="M38 24Q50 13 62 24L58.8 38H41.2Z"/><path class="dfa" d="M41.2 38H58.8L56 50H44Z"/>',
+  t: DF_TPLATE+DF_TBEAD},
+ 'Подрез': {
+  c: DF_PLATES+DF_WELD+'<path class="dfa" d="M28 24H38L36 31Z"/><path class="dfa" d="M62 24H72L64 31Z"/>',
+  t: DF_TPLATE+DF_TBEAD+'<path class="dfl" d="M4 21.5H96"/><path class="dfl" d="M4 44.5H96"/>'},
+ 'Прожог': {
+  c: '<path class="pl" d="M6 30H40V46H6Z"/><path class="pl" d="M60 30H94V46H60Z"/><path class="wd" d="M36 30Q40 22 46 28V46Q42 56 36 46Z"/><path class="wd" d="M64 30Q60 22 54 28V46Q58 56 64 46Z"/><path class="dfa" d="M46 26H54V50H46Z"/>',
+  t: DF_TPLATE+'<path class="wd" d="M4 24H34V42H4Z"/><path class="wd" d="M66 24H96V42H66Z"/>'+dfRip(10,32,24,42,8)+dfRip(70,94,24,42,8)+'<circle class="hole" cx="50" cy="33" r="11"/><circle class="dfl" cx="50" cy="33" r="13.5" stroke-dasharray="3 2"/>'},
+ 'Брызги': {
+  c: DF_PLATES+DF_WELD+'<circle class="wd" cx="12" cy="21.8" r="2.2"/><circle class="wd" cx="22" cy="22.5" r="1.5"/><circle class="wd" cx="31" cy="22.2" r="1.8"/><circle class="wd" cx="70" cy="22.2" r="1.8"/><circle class="wd" cx="80" cy="22.5" r="1.5"/><circle class="wd" cx="89" cy="21.8" r="2.2"/>',
+  t: DF_TPLATE+DF_TBEAD+'<circle class="wd" cx="12" cy="16" r="1.8"/><circle class="wd" cx="30" cy="13" r="1.3"/><circle class="wd" cx="44" cy="18" r="2"/><circle class="wd" cx="60" cy="14" r="1.4"/><circle class="wd" cx="78" cy="18" r="1.8"/><circle class="wd" cx="90" cy="13" r="1.3"/><circle class="wd" cx="16" cy="50" r="1.5"/><circle class="wd" cx="34" cy="53" r="1.9"/><circle class="wd" cx="52" cy="49" r="1.3"/><circle class="wd" cx="70" cy="52" r="1.7"/><circle class="wd" cx="86" cy="48" r="1.4"/>'},
+ 'Трещины': {
+  c: DF_PLATES+DF_WELD+'<path class="dfl" d="M50 15L47 23L52 30L48 38L51 46"/><path class="dfl" d="M36 26L33 33"/>',
+  t: DF_TPLATE+DF_TBEAD+'<path class="dfl" d="M6 33L18 31L28 35L40 31L52 35L64 31L76 35L88 31L94 33"/><path class="dfl" d="M40 24L42 33L40 42"/><path class="dfl" d="M72 24L70 33L72 42"/>'},
+ 'Коробление': {
+  c: '<path class="ref" d="M4 52H96"/><path class="pl" d="M4 26L46 42V52L4 36Z"/><path class="pl" d="M96 26L54 42V52L96 36Z"/><path class="wd" d="M46 42Q50 35 54 42V52H46Z"/>',
+  t: '<path class="ref" d="M4 10H96V56H4Z"/><path class="pl" d="M4 10Q50 0 96 10V56Q50 66 4 56Z"/><path class="wd" d="M4 26Q50 17 96 26V42Q50 51 4 42Z"/>'},
+ 'Шлаковые включения': {
+  c: DF_PLATES+DF_WELD+'<path class="df" d="M45 30L50 28L53 32L49 35Z"/><path class="df" d="M51 40L56 38L56 43L52 44Z"/><path class="df" d="M46 44L49 43L49 46Z"/>',
+  t: DF_TPLATE+DF_TBEAD+'<ellipse class="df" cx="22" cy="33" rx="5" ry="2.5"/><ellipse class="df" cx="48" cy="30" rx="4" ry="2"/><ellipse class="df" cx="74" cy="36" rx="5.5" ry="2.5"/>'},
+ 'Наплыв': {
+  c: DF_PLATES+'<path class="wd" d="M24 24Q26 17 34 20Q50 10 66 20Q74 17 76 24L56 50Q50 55 44 50Z"/><path class="dfl" d="M24 24L34 22"/><path class="dfl" d="M76 24L66 22"/>',
+  t: DF_TPLATE+'<path class="wd" d="M4 20Q22 14 40 20T76 20T96 20V46Q78 52 60 46T24 46T4 46Z"/><path class="dfl" d="M4 20Q22 14 40 20T76 20T96 20" stroke-dasharray="4 3"/>'},
+ 'Незаваренный кратер': {
+  c: '<path class="pl" d="M4 34H96V58H4Z"/><path class="wd" d="M4 34V28Q26 22 48 26Q68 22 78 28Q84 36 88 42Q90 36 96 34Z"/><path class="dfl" d="M88 42L84 48L88 53"/>',
+  t: DF_TPLATE+'<path class="wd" d="M4 24H70Q84 24 84 33Q84 42 70 42H4Z"/>'+dfRip(10,66,24,42,8)+'<circle class="hole" cx="76" cy="33" r="6"/><path class="dfl" d="M76 33L85 28M76 33L86 36M76 33L72 43"/>'}
+};
+function dfPair(name, lc, lt){
+  const g = DF_DRAW[name];
+  return `<div class="pair"><div><svg viewBox="0 0 100 64" role="img" aria-label="${esc(name)}, ${esc(lc)}">${g.c}</svg><small>${esc(lc)}</small></div>`+
+         `<div><svg viewBox="0 0 100 64" role="img" aria-label="${esc(name)}, ${esc(lt)}">${g.t}</svg><small>${esc(lt)}</small></div></div>`;
+}
+function renderDefects(){
+  const good = `<div class="card" style="margin-bottom:10px"><b style="margin-top:0">Как выглядит хороший шов</b>${dfPair('Хороший шов','Разрез шва','Вид сверху')}<small>Ровная чешуйчатость, постоянная ширина, плавный переход к основному металлу, усиление 1–3 мм, корень проплавлен. Жёлтым показан наплавленный металл, серым основной.</small></div>`;
+  document.getElementById('defects').innerHTML = good + DEFECTS.map(d=>
+    `<details><summary>${d.n}</summary><div class="body">${dfPair(d.n, d.lc, d.lt)}<p><b>Как выглядит:</b> ${d.look}</p><p><b>Причины:</b> ${d.c}</p><p><b>Что делать:</b> ${d.f}</p></div></details>`
+  ).join('');
+}
+
+function tbl(h, rows){
+  return '<div class="tw"><table class="tbl"><thead><tr>'+h.map(x=>`<th>${x}</th>`).join('')+'</tr></thead><tbody>'+
+    rows.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('')+'</tbody></table></div>';
+}
+function refList(){
+  const mma = [[1.6,'до 1,5'],[2,'1,5–2,5'],[3,'2,5–4'],[4,'4–8'],[5,'от 8']].map(([d,th])=>{
+    const I=(20+6*d)*d; return [fmt(d), th, r5(I*0.88)+'–'+r5(I*1.12)+' А'];
+  });
+  return [
+    {n:'Диаметр электрода, толщина и ток (сталь, нижнее положение)', h:['Ø, мм','Металл, мм','Ток'], r:mma},
+    {n:'Электроды для ручной дуговой сварки', h:['Марка','Для чего'], r:[
+      ['УОНИ-13/55 (тип Э50А)','ответственные швы, низкие температуры, только обратная полярность'],
+      ['МР-3 (тип Э46)','универсальный, любая полярность и переменный ток'],
+      ['АНО-21 (тип Э46)','универсальный, шлак отделяется легко'],
+      ['ОЗЛ-6, ЦЛ-11, ЭА-395/9','нержавеющие и жаростойкие стали, подбирайте по марке стали']]},
+    {n:'Газовая сварка: наконечники', h:['№','Металл, мм'], r:[
+      ['0','до 0,5'],['1','0,5–1,5'],['2','1,5–2,5'],['3','2,5–4'],['4','4–7'],['5','7–11'],['6','11–18']]},
+    {n:'Защитные газы', h:['Способ, металл','Газ','Расход, л/мин'], r:[
+      ['MIG/MAG, сталь','CO₂ или Ar+CO₂ (82/18)','8–15'],
+      ['MIG, нержавейка','Ar + 2% CO₂','10–15'],
+      ['MIG, алюминий','чистый аргон','12–18'],
+      ['TIG, все металлы','чистый аргон','6–12']]},
+    {n:'Присадочные материалы', h:['Металл','MIG','TIG','Газовая'], r:[
+      ['Сталь','Св-08Г2С','ER70S-2, Св-08Г2С','Св-08, Св-08А'],
+      ['Нержавейка','ER308LSi','ER308L','Св-04Х19Н9 + флюс'],
+      ['Алюминий','ER5356, ER4043','ER4043, ER5356','АК, АД1 + АН-А4']]},
+    {n:'Вольфрамовые электроды (DC, ориентировочно)', h:['Ø, мм','Ток, А'], r:[
+      ['1,0','15–80'],['1,6','70–150'],['2,4','150–250'],['3,2','250–400']]},
+    {n:'Светофильтры для маски', h:['Работа','DIN'], r:[
+      ['Дуговая, ток до 100 А','10'],['100–200 А','11'],['200–300 А','12'],['более 300 А','13'],
+      ['Газовая (очки)','4–6, по толщине металла']]},
+    {n:'Словарь терминов', h:['Термин','Что значит'], r:[
+      ['Сварочная ванна','небольшой объём расплавленного металла под дугой или пламенем'],
+      ['Прихватка','короткий шов, который фиксирует детали перед основной сваркой'],
+      ['Кратер','углубление в конце шва, где оборвалась дуга'],
+      ['Корень шва','нижняя часть шва, самая глубокая точка проплавления'],
+      ['Разделка кромок','скос кромок под шов у толстого металла'],
+      ['Притупление','нескошенная полоска у корня разделки'],
+      ['Зазор','расстояние между кромками соединяемых деталей'],
+      ['Прямая полярность','электрод или горелка на «−», масса на «+»'],
+      ['Обратная полярность','электрод или горелка на «+», масса на «−»'],
+      ['ПВ','сколько минут из десяти аппарат может работать на заданном токе без перегрева'],
+      ['Вылет проволоки','расстояние от наконечника горелки до детали'],
+      ['Шлак','корка на шве, которую нужно отбить после сварки'],
+      ['Присадка','металл, который добавляют в ванну (пруток или проволока)'],
+      ['Облицовочный шов','последний проход, который формирует лицо шва'],
+      ['Подрез','канавка вдоль шва в основном металле'],
+      ['Катет шва','длина стороны треугольника в сечении углового шва']]},
+    {n:'План тренировок на 4 недели', h:['Неделя','Что делаем'], r:[
+      ['1','техника безопасности, зажигание дуги, ровные валики на пластине 4–5 мм, нижнее положение'],
+      ['2','стыковое соединение без скоса на 3–4 мм, угловые и тавровые швы'],
+      ['3','вертикальное и горизонтальное положения, колебания, заполнение разделки'],
+      ['4','многопроходный стык с V-образной разделкой, затем потолочное положение']]},
+    {n:'ГОСТы по сварке (для справки)', h:['ГОСТ','О чём'], r:[
+      ['5264-80','ручная дуговая: типы и размеры сварных соединений'],
+      ['14771-76','дуговая сварка в защитном газе: типы соединений'],
+      ['14806-80','дуговая сварка алюминия в инертных газах'],
+      ['16037-80','сварные соединения стальных трубопроводов'],
+      ['9466-75','электроды для ручной дуговой сварки: классификация'],
+      ['9467-75','электроды для конструкционных и теплоустойчивых сталей'],
+      ['2246-70','проволока стальная сварочная']]}
+  ];
+}
+
+/* ---------- Журнал ---------- */
+const JKEY = 'svarka_journal_v1';
+function jLoad(){ try{ return JSON.parse(localStorage.getItem(JKEY)||'[]'); }catch(e){ return []; } }
+function jStore(a){ try{ localStorage.setItem(JKEY, JSON.stringify(a)); return true; }catch(e){ return false; } }
+function entryText(e){
+  let s = new Date(e.ts).toLocaleString('ru-RU')+'\n'+e.text;
+  if (e.comment) s += '\nКомментарий: '+e.comment;
+  if (e.geo) s += '\nГеопозиция: '+e.geo;
+  return s;
+}
+async function shareText(title, text){
+  if (navigator.share){ try{ await navigator.share({title, text}); return; }catch(e){ if (e && e.name==='AbortError') return; } }
+  window.location.href = 'mailto:?subject='+encodeURIComponent(title)+'&body='+encodeURIComponent(text);
+}
+function readPhoto(file){
+  return new Promise(res=>{
+    if (!file) return res(null);
+    const fr = new FileReader();
+    fr.onload = ()=>{
+      const img = new Image();
+      img.onload = ()=>{
+        const k = Math.min(1, 520/Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width*k); c.height = Math.round(img.height*k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        res(c.toDataURL('image/jpeg', 0.6));
+      };
+      img.onerror = ()=>res(null);
+      img.src = fr.result;
+    };
+    fr.onerror = ()=>res(null);
+    fr.readAsDataURL(file);
+  });
+}
+function getGeo(){
+  return new Promise(res=>{
+    if (!navigator.geolocation) return res(null);
+    navigator.geolocation.getCurrentPosition(
+      p=>res(p.coords.latitude.toFixed(5)+', '+p.coords.longitude.toFixed(5)),
+      ()=>res(null), {timeout:8000, maximumAge:60000});
+  });
+}
+function renderJournal(){
+  document.getElementById('j-cur').innerHTML = lastSummary
+    ? '<b>Текущий режим:</b> '+esc(lastSummary)
+    : 'Нет рассчитанного режима. Выберите параметры на вкладке «Режимы», запись можно сохранить и с одним комментарием.';
+  const list = jLoad();
+  document.getElementById('j-list').innerHTML = list.length
+    ? list.map(e=>`<div class="jitem"><div class="d">${esc(new Date(e.ts).toLocaleString('ru-RU'))}</div>${esc(e.text)}`+
+        (e.comment?`<div><b>Комментарий:</b> ${esc(e.comment)}</div>`:'')+
+        (e.geo?`<div class="d">Геопозиция: ${esc(e.geo)}</div>`:'')+
+        (e.photo?`<img src="${e.photo}" alt="Фото шва">`:'')+
+        `<div class="jbtns"><button class="btn sec" data-act="share" data-id="${e.id}">Отправить</button><button class="btn sec" data-act="del" data-id="${e.id}">Удалить</button></div></div>`).join('')
+    : '<div class="note">Записей пока нет.</div>';
+  document.getElementById('j-all').style.display = list.length ? '' : 'none';
+}
+async function saveEntry(){
+  const btn = document.getElementById('j-save'), st = document.getElementById('j-status');
+  const comment = document.getElementById('j-comment').value.trim();
+  if (!lastSummary && !comment){ st.textContent = 'Добавьте комментарий или рассчитайте режим на вкладке «Режимы».'; return; }
+  btn.disabled = true; st.textContent = 'Сохраняю...';
+  const photo = await readPhoto(document.getElementById('j-photo').files[0]);
+  const wantGeo = document.getElementById('j-geo').checked;
+  const geo = wantGeo ? await getGeo() : null;
+  const arr = jLoad();
+  arr.unshift({id:Date.now(), ts:Date.now(), text:lastSummary||'Без режима', comment, geo, photo});
+  if (jStore(arr)){
+    document.getElementById('j-comment').value = '';
+    document.getElementById('j-photo').value = '';
+    document.getElementById('j-geo').checked = false;
+    st.textContent = (wantGeo && !geo) ? 'Запись сохранена, но геопозицию получить не удалось.' : 'Запись сохранена.';
+  } else {
+    st.textContent = 'Не удалось сохранить: память переполнена. Удалите старые записи или фото.';
+  }
+  btn.disabled = false;
+  renderJournal();
+}
+
+/* ---------- Отрисовка ---------- */
+function summaryText(r){
+  const pn=PROCS.find(p=>p.id===state.proc).name, mn=MATS.find(m=>m.id===state.mat).name;
+  const jn=JOINTS.find(j=>j.id===state.joint).name, pn2=POSS.find(p=>p.id===state.pos).name;
+  return pn+', '+mn.toLowerCase()+', '+fmt(state.t)+' мм, '+jn.toLowerCase()+', '+pn2.toLowerCase()+' положение, шов '+fmtMm(state.len)+'. '+
+    r.rows.map(x=>x[0]+': '+x[1]).join('; ')+'.';
+}
+function paintChips(){
+  Object.keys(GROUPS).forEach(g=>{
+    document.querySelectorAll('[data-group="'+g+'"]').forEach(box=>{
+      box.innerHTML = GROUPS[g].map(o=>`<button class="chip" data-${g}="${o.id}" aria-pressed="${state[g]===o.id}">${o.sw?`<i class="sw" style="background:${o.sw}"></i>`:''}${o.name}${o.sub?`<small>${o.sub}</small>`:''}</button>`).join('');
+    });
+  });
+  document.getElementById('wire-box').style.display = (state.proc==='mig' && state.mat==='steel') ? '' : 'none';
+  TECHS.forEach(k=>{ const el=document.getElementById('tech-'+k.id); if (el) el.style.display = state.tech===k.id ? '' : 'none'; });
+}
+function syncInputs(){
+  document.querySelectorAll('.anum').forEach(inp=>{
+    const k = inp.dataset.key;
+    inp.value = (ZERO_OFF.has(k) && state[k]===0) ? '' : state[k];
+  });
+}
+function renderResult(anim){
+  const fn = {mma:calcMMA, mig:calcMIG, tig:calcTIG, gas:calcGas}[state.proc];
+  const r = fn(state.t, state.mat);
+  const el = document.getElementById('result');
+  if (r.bad){ lastSummary = null; el.innerHTML = `<div class="note bad">${r.bad}</div>`; renderPrice(); return; }
+  lastSummary = summaryText(r);
+  const pname = PROCS.find(p=>p.id===state.proc).name;
+  let rows = r.rows, hero = '';
+  if (r.gauge){
+    const h = rows[0], g = r.gauge;
+    const left = Math.min(g.lo/g.max*100, 96), width = Math.max((g.hi-g.lo)/g.max*100, 3);
+    hero = `<div class="hero"><div class="lab">${h[0]}</div><div class="val">${h[1]}</div>` +
+      (h[3]?`<div class="sub">${h[3]}</div>`:'') +
+      `<div class="gauge"><i style="left:${left}%;width:${width}%"></i></div>` +
+      `<div class="gscale"><span>0</span><span>${g.max/2} А</span><span>${g.max} А</span></div></div>`;
+    rows = rows.slice(1);
+  }
+  let html =
+    `<div class="plate${anim?' anim':''}"><div class="plate-head">Режим: ${pname.toLowerCase()}, ${fmt(state.t)} мм</div>` + hero + `<dl style="margin:0">` +
+    rows.map((x,i)=>`<div class="row ${x[2]}" style="--i:${i}"><dt>${x[0]}</dt><dd>${x[1]}${x[3]?`<small>${x[3]}</small>`:''}</dd></div>`).join('') +
+    `</dl></div>`;
+  if (r.plan && (r.n>1 || state.mode==='pro')){
+    html += `<div class="plate"><div class="plate-head">План проходов: ${r.n}</div><dl style="margin:0">` +
+      r.plan.map(x=>`<div class="row"><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('') + `</dl></div>`;
+  }
+  html += r.notes.map(n=>`<div class="note${anim?' in':''}">${n}</div>`).join('');
+  if (state.mode!=='pro'){
+    html += `<div class="tipbox"><span class="lab">Советы новичку</span><ul>` + r.tips.map(x=>`<li>${x}</li>`).join('') + `</ul></div>`;
+    html += `<details open style="margin-top:10px"><summary>Проверьте перед сваркой</summary><div class="body"><ul style="margin:0;padding-left:20px">` +
+      NB_CHECK.map(x=>`<li>${x}</li>`).join('') + `</ul></div></details>`;
+  } else {
+    html += `<details style="margin-top:10px"><summary>Как это рассчитано</summary><div class="body">` +
+      r.how.map(x=>`<p>${x}</p>`).join('') + `</div></details>`;
+  }
+  html += `<button class="btn" id="to-journal" style="margin-top:14px">Записать этот режим в журнал</button>`;
+  el.innerHTML = html;
+  renderPrice();
+}
+function renderConnect(){
+  const c = CONNECT[state.proc];
+  document.getElementById('connect').innerHTML =
+    `<div class="polar"><div class="head">Полярность и подготовка</div>` +
+    c.polar.map(p=>`<div><b>${p[0]}:</b> ${p[1]}</div>`).join('') + `</div>` +
+    `<h2>Порядок подключения</h2><ol class="steps">` + c.steps.map((s,i)=>`<li style="--i:${i}">${s}</li>`).join('') + `</ol>`;
+}
+function renderStatic(){
+  document.getElementById('types').innerHTML = TYPES.map(t=>{
+    const [pl,mn] = t.b.split('\n');
+    return `<details><summary>${t.n}</summary><div class="body"><p>${t.a}</p><p>${pl}</p><p>${mn}</p></div></details>`;
+  }).join('');
+  document.getElementById('ref').innerHTML = refList().map(x=>
+    `<details><summary>${x.n}</summary><div class="body">${tbl(x.h, x.r)}</div></details>`).join('') +
+    '<p class="disclaimer">Таблицы справочные. Названия и номера стандартов приведены по справочным изданиям, актуальную редакцию проверяйте по официальным источникам.</p>';
+  renderDefects();
+}
+
+/* ---------- Схемы без текста ---------- */
+function pts(a){ return 'M'+a.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L'); }
+function para(th, fx, fy, n){ const a=[]; for(let i=0;i<=n;i++){ const t=th*i/n; a.push([fx(t),fy(t)]); } return pts(a); }
+const MOVES = [
+  {n:'Зигзаг', note:'стыки и угловые швы средней ширины',
+   d:()=>{ const a=[[30,112]]; for(let i=0;i<9;i++) a.push([i%2?48:12,104-i*10]); a.push([30,8]); return pts(a); }},
+  {n:'Зигзаг с задержкой', note:'лучше проплавляет кромки, защищает от подреза',
+   d:()=>{ const a=[[30,112]]; for(let i=0;i<8;i++){ const x=i%2?48:12, y=104-i*12; a.push([x,y]); a.push([x,y-5]); } a.push([30,6]); return pts(a); }},
+  {n:'Ёлочка', note:'тонкий металл и вертикальные швы, меньше нагрев',
+   d:()=>{ const a=[]; for(let i=0;i<9;i++){ const y=110-i*11; a.push([12,y]); a.push([48,y]); } a.push([12,10]); return pts(a); }},
+  {n:'Змейка', note:'широкие швы и заполнение разделки',
+   d:()=>{ const a=[]; for(let i=0;i<5;i++){ const y=108-i*22; if(i%2===0){ a.push([12,y]); a.push([48,y]); a.push([48,y-11]); a.push([12,y-11]); } else { a.push([12,y]); a.push([48,y]); a.push([48,y-11]); a.push([12,y-11]); } } return pts(a); }},
+  {n:'Петли', note:'широкий шов и прогрев кромок',
+   d:()=>para(10*Math.PI, t=>30+16*Math.cos(t), t=>108-3.1*t+8*Math.sin(t), 260)},
+  {n:'Полумесяц', note:'стыки с разделкой кромок',
+   d:()=>{ let s='M12 108'; for(let i=0;i<8;i++){ const y=108-i*12; s+=' Q30 '+(y-18)+' 48 '+y+' L12 '+(y-12); } return s; }},
+  {n:'Восьмёрка', note:'широкие многопроходные швы на толстом металле',
+   d:()=>para(8*Math.PI, t=>30+17*Math.sin(t), t=>108-3.8*t+8*Math.sin(2*t), 300)},
+  {n:'Спираль', note:'широкие швы, перемешивание ванны',
+   d:()=>para(11*Math.PI, t=>30+13*Math.cos(t), t=>100-2.3*t+13*Math.sin(t), 300)},
+  {n:'Треугольник', note:'угловые, тавровые и потолочные швы',
+   d:()=>{ const a=[]; for(let i=0;i<8;i++){ const y=110-i*12; a.push([12,y]); a.push([48,y]); a.push([30,y-12]); } a.push([12,14]); return pts(a); }},
+  {n:'Волна', note:'ровный гладкий шов',
+   d:()=>para(8*Math.PI, t=>30+18*Math.sin(t), t=>108-3.8*t, 240)}
+];
+function moveCard(m){
+  return `<div class="card"><svg class="mv" viewBox="0 0 60 120" role="img" aria-label="${m.n}"><path class="mvp" d="${m.d()}" marker-end="url(#ah)"/></svg><b>${m.n}</b><small>${m.note}</small></div>`;
+}
+/* Соединения: сечения. P — пластины, W — наплавленный металл */
+const JT = {
+ corner:[
+  {n:'Без скоса кромок', note:'тонкий металл',
+   P:['M10 50H84V62H10Z','M10 12H22V50H10Z'], W:['M22 38Q24 50 38 50H22Z']},
+  {n:'Со скосом одной кромки', note:'металл средней толщины',
+   P:['M10 50H84V62H10Z','M10 12H22V50L10 38Z'], W:['M10 36L22 50H8Q6 42 10 36Z']},
+  {n:'С двумя скосами одной кромки', note:'толстый металл',
+   P:['M10 50H84V62H10Z','M10 12H22V38L16 50L10 38Z'], W:['M10 38L16 50H8Q6 42 10 38Z','M22 38L16 50H30Q24 46 22 38Z']}
+ ],
+ tee:[
+  {n:'Без скоса кромок', note:'тонкий и средний металл',
+   P:['M8 52H92V64H8Z','M44 12H56V52H44Z'], W:['M44 38Q44 52 30 52H44Z','M56 38Q56 52 70 52H56Z']},
+  {n:'Со скосом одной кромки', note:'провар на всю глубину',
+   P:['M8 52H92V64H8Z','M44 12H56V52H52L44 42Z'], W:['M44 40L52 52H32Q44 50 44 40Z','M56 38Q56 52 70 52H56Z']},
+  {n:'С двумя скосами одной кромки', note:'толстый металл',
+   P:['M8 52H92V64H8Z','M44 12H56V42L52 52H48L44 42Z'], W:['M44 40L48 52H32Q44 50 44 40Z','M56 40L52 52H68Q56 50 56 40Z']}
+ ],
+ butt:[
+  {n:'Без скоса кромок', note:'до 4 мм, зазор 1–2 мм',
+   P:['M8 32H47V54H8Z','M53 32H92V54H53Z'], W:['M46 33Q50 24 54 33L54 53Q50 61 46 53Z']},
+  {n:'V-образный скос', note:'примерно 6–25 мм',
+   P:['M8 32H42L48 54H8Z','M92 32H58L52 54H92Z'], W:['M42 32Q50 23 58 32L52 54Q50 58 48 54Z']},
+  {n:'X-образный скос', note:'толстый металл, шов с двух сторон',
+   P:['M8 32H42L47 43L42 54H8Z','M92 32H58L53 43L58 54H92Z'], W:['M42 32Q50 23 58 32L53 43L58 54Q50 63 42 54L47 43Z']},
+  {n:'Криволинейный скос', note:'толстый металл, меньше наплавки',
+   P:['M8 32H41C41 44 44 54 49 54H8Z','M92 32H59C59 44 56 54 51 54H92Z'], W:['M41 32Q50 23 59 32C59 44 56 54 51 54H49C44 54 41 44 41 32Z']}
+ ],
+ other:[
+  {n:'Нахлёсточное', note:'тонкий металл, не нужна точная сборка',
+   P:['M8 50H70V60H8Z','M30 40H92V50H30Z'], W:['M30 41Q30 50 18 50H30Z','M70 50H82Q70 50 70 60Z']},
+  {n:'Торцовое', note:'тонкие листы, шов по краю',
+   P:['M32 24H47V62H32Z','M47 24H62V62H47Z'], W:['M30 25Q47 6 64 25Z']}
+ ]
+};
+function jointCard(j){
+  return `<div class="card"><svg class="jt" viewBox="0 0 100 76" role="img" aria-label="${j.n}">`+
+    j.P.map(d=>`<path class="pl" d="${d}"/>`).join('')+j.W.map(d=>`<path class="wd" d="${d}"/>`).join('')+
+    `</svg><b>${j.n}</b><small>${j.note}</small></div>`;
+}
+function renderTech(){
+  document.getElementById('moves').innerHTML = MOVES.map(moveCard).join('');
+  ['corner','tee','butt','other'].forEach(k=>{
+    document.getElementById('j-'+k).innerHTML = JT[k].map(jointCard).join('');
+  });
+}
+/* ---------- Обучение ---------- */
+const OB_MODS = [
+ {t:'Знакомство', s:[
+  {h:'Как устроено обучение', p:['Этот курс проведёт вас от техники безопасности до первых швов. Он занимает около 20–30 минут, и к нему можно вернуться в любой момент: «Настройки» → «Пройти обучение».','Разделы идут по порядку: безопасность, виды сварки, оборудование, подготовка металла, настройка аппарата, техника каждого способа, положения шва, многопроходная сварка, контроль качества и тренировка.'],
+   l:['Нажимайте «Далее», чтобы перейти к следующему шагу.','Кнопка «Разделы» открывает оглавление.','В конце вы выберете режим приложения: «Новичок» или «Продвинутый».']},
+  {h:'Что такое сварка', p:['Сварка — это получение неразъёмного соединения за счёт нагрева металла до расплавления кромок. Расплавленный металл образует сварочную ванну, а после остывания превращается в шов.','Нагревать металл можно электрической дугой или пламенем газовой горелки. Часто в ванну добавляют присадку: электрод, проволоку или пруток.']},
+  {h:'Зачем нужна защита ванны', p:['Раскалённый металл жадно соединяется с кислородом и азотом воздуха. Из-за этого в шве появляются поры, он становится хрупким и некрасивым.','Поэтому ванну всегда защищают: шлаком и газом от покрытия электрода (ручная дуговая сварка), газом из баллона (полуавтомат и аргонная сварка) или пламенем (газовая сварка). Если защита нарушена (сквозняк, мало газа, мокрые электроды), шов портится.']},
+  {h:'Из чего состоит шов', l:['Основной металл — детали, которые вы соединяете.','Наплавленный металл — застывшая ванна вместе с присадкой.','Зона термического влияния — полоса основного металла рядом со швом, которая нагрелась, но не расплавилась.','Корень шва — нижняя часть шва, глубина проплавления.','Усиление — выпуклость шва над поверхностью, обычно 1–3 мм.','Катет — размер стороны треугольника в угловом шве.']}
+ ]},
+ {t:'Безопасность', s:[
+  {h:'Защита глаз и лица', p:['Дуга излучает ультрафиолет и очень яркий свет. Даже короткий взгляд без маски даёт ожог глаз: через несколько часов появляются резь и ощущение песка. Это опасно и для тех, кто стоит рядом.'],
+   l:['Для дуговой сварки нужна маска со светофильтром DIN 10–13 (чем больше ток, тем темнее).','Для газовой сварки нужны очки со светофильтром 4–6.','Маску опускайте до зажигания дуги, а не после.','Маска-хамелеон: перед работой проверьте батарею и чистоту стекла.','Если рядом работают другие люди, закройте зону сварки щитом или шторой.']},
+  {h:'Одежда и руки', p:['Ультрафиолет обжигает кожу, как сильный загар, а искры и брызги прожигают ткань.'],
+   l:['Плотная роба из хлопка, брезента или спилка. Синтетика плавится и прилипает к коже.','Краги (сварочные перчатки) без дыр. Держите их сухими.','Закрытая обувь, штаны поверх ботинок, застёгнутый воротник.','Подшлемник или шапка, чтобы искры не попадали в волосы.','Не закатывайте рукава и не работайте в шортах.']},
+  {h:'Пожар и ожоги', p:['Искры и капли металла разлетаются на несколько метров и могут тлеть незаметно.'],
+   l:['Уберите горючее (бумагу, ветошь, растворители, дерево) минимум на 5–10 м или закройте его негорючим материалом.','Держите рядом огнетушитель и ведро с песком.','Не варите ёмкости из-под топлива и масла без специальной подготовки: остатки паров взрываются.','Раскалённый металл выглядит так же, как холодный. Пишите на горячей детали мелом «горячо».','После работы осмотрите место через 30–60 минут: тление может проявиться позже.']},
+  {h:'Электробезопасность',
+   l:['Электрододержатель находится под напряжением даже без дуги. Не касайтесь голой рукой электрода и клеммы массы одновременно.','Проверяйте кабели и вилку на повреждения изоляции, плохие кабели меняйте.','Не работайте в сырости, в луже и под дождём. Одежда и краги должны быть сухими.','Корпус аппарата должен быть заземлён, а розетка рассчитана на мощность аппарата.','Подключайте и меняйте кабели только при выключенном аппарате.','Не оборачивайте кабель вокруг тела и не стойте на нём.']},
+  {h:'Дым, газы и баллоны', p:['Сварочный дым вреден для лёгких. Работайте на улице или с вытяжкой и не наклоняйтесь над ванной.'],
+   l:['Не варите оцинкованный металл без вытяжки и респиратора: цинковый дым вызывает «литейную лихорадку».','Краску, ржавчину и масло удалите заранее: при нагреве они дают вредный дым.','Не используйте обезжириватели с хлором: под дугой они образуют ядовитые газы.','Баллоны закрепляйте цепью или хомутом, держите с колпаком, не нагревайте и не оставляйте на солнце.','Кислородную арматуру нельзя смазывать и трогать масляными руками: она может воспламениться.'],
+   w:'Если почувствовали головокружение, тошноту или металлический привкус, выйдите на свежий воздух и прекратите работу.'}
+ ]},
+ {t:'Виды сварки', s:[
+  {h:'Ручная дуговая сварка (MMA)', p:['Дуга горит между покрытым электродом и деталью. Покрытие электрода сгорает, создаёт газовую защиту и шлак, который покрывает шов.'],
+   l:['Плюсы: недорогой аппарат, работает на улице и при ветре, годится для ржавого и грязного металла, подходит для любых положений шва.','Минусы: нужно отбивать шлак, тонкий металл (меньше 1,5 мм) легко прожечь, требуется навык.','Подходит для ремонта, металлоконструкций и толщины от 2 мм.']},
+  {h:'Полуавтомат (MIG/MAG)', p:['Проволока подаётся автоматически, дугу защищает газ из баллона: аргон или его смесь (MIG), углекислота и смеси с ней (MAG). Порошковая проволока работает без газа.'],
+   l:['Плюсы: высокая скорость, чистый шов, проще освоить.','Минусы: нужны баллон с газом и достаточно чистый металл, на сквозняке газ сдувает.','Подходит для тонких и кузовных работ, серийной сварки стали, нержавейки и алюминия.']},
+  {h:'Аргонная сварка (TIG)', p:['Дуга горит между вольфрамовым электродом и деталью. Электрод не плавится, присадку подают отдельно, рукой. Ванну защищает аргон.'],
+   l:['Плюсы: самый аккуратный и точный шов, подходит для тонкого металла, нержавейки и алюминия.','Минусы: низкая скорость, нужны навык и идеально чистый металл, оборудование дорогое.','Для алюминия аппарат должен давать переменный ток (AC).']},
+  {h:'Газовая сварка', p:['Металл плавится пламенем горелки, в которой ацетилен горит в кислороде. Присадочный пруток подаётся отдельно.'],
+   l:['Плюсы: не нужно электричество, удобно греть и править металл, подходит для тонких листов и труб.','Минусы: сильный нагрев и коробление, низкая производительность, баллоны требуют строгой техники безопасности.','Металл толще 15–18 мм так не варят.']},
+  {h:'Какой способ выбрать', l:['Тонкая сталь до 1,5 мм: полуавтомат или TIG.','Сталь 2–10 мм: электрод или полуавтомат.','Ремонт на улице, ржавый металл, ветер: электрод.','Нержавейка: TIG или полуавтомат с подходящей проволокой и газом.','Алюминий: TIG (AC) или полуавтомат с алюминиевой проволокой.','Нет электричества или нужно править металл нагревом: газовая сварка.'],
+   p:['Если не уверены, выбирайте тот способ, для которого у вас уже есть аппарат.']}
+ ]},
+ {t:'Оборудование и рабочее место', s:[
+  {h:'Сварочный аппарат', p:['Выбирая аппарат, смотрите на три параметра.'],
+   l:['Максимальный сварочный ток: он определяет, какой металл и какими электродами вы сможете варить.','ПВ (продолжительность включения): сколько минут из десяти аппарат работает на номинальном токе без перегрева. Например, ПВ 60% означает 6 минут сварки и 4 минуты отдыха.','Питание: мощные аппараты требуют толстой проводки и розетки на большой ток.','Удлинитель должен быть полностью размотан и иметь достаточное сечение жил, иначе он греется, а ток падает.']},
+  {h:'Инструмент', l:['Молоток-шлакоотбойник и металлическая щётка для шлака.','Угловая шлифмашина с лепестковым и отрезным кругами для подготовки кромок и зачистки.','Струбцины и магнитные угольники для фиксации деталей.','Мел или маркер, рулетка и угольник для разметки.','Плоскогубцы или кусачки и ёршик для сопла полуавтомата.','Запас электродов, проволоки, вольфрама и присадки.']},
+  {h:'Рабочее место', l:['Ровный металлический стол или верстак без горючего покрытия.','Клемму массы закрепляйте на чистом металле как можно ближе к шву: ржавчина и краска дают плохой контакт, и дуга «скачет».','Хорошее освещение и свободные проходы: споткнуться с горячим электродом опасно.','Вытяжка или проветривание, огнетушитель в пределах досягаемости.','Для тренировки запаситесь обрезками стали толщиной 3–5 мм.']}
+ ]},
+ {t:'Металл и подготовка', s:[
+  {h:'Какой у вас металл', p:['Режим сильно зависит от металла, поэтому сначала определите его.'],
+   l:['Низкоуглеродистая сталь (Ст3, сталь 20) притягивается магнитом, на шлифмашине даёт длинные жёлтые искры. Это самый простой металл для новичка.','Нержавеющая сталь (например, 08Х18Н10) почти не притягивается магнитом. Она плохо проводит тепло, поэтому сильно коробится.','Алюминий лёгкий и не притягивается магнитом. Он покрыт плёнкой оксида, которая плавится при гораздо более высокой температуре, чем сам металл, поэтому плёнку убирают щёткой перед сваркой.','Чугун и закалённые стали варить сложно: им нужны подогрев и специальные электроды.']},
+  {h:'Очистка металла', p:['Грязь — главный источник дефектов.'],
+   l:['Зачистите кромки до металлического блеска на 15–20 мм с каждой стороны шва шлифмашиной или щёткой.','Удалите краску, ржавчину, окалину, масло и влагу.','Обезжирьте поверхность ацетоном или уайт-спиритом и дайте высохнуть.','Для TIG и алюминия чистота важнее всего: берите отдельную щётку, которой не чистили другой металл.'],
+   w:'Не используйте растворители с хлором: под дугой образуются ядовитые газы.'},
+  {h:'Зазор и прихватки', p:['Детали собирают с нужным зазором и фиксируют короткими швами — прихватками.'],
+   l:['Зазор между кромками стыка обычно 1–2 мм.','Расстояние между прихватками зависит от металла: на тонком листе 30–50 мм, на толстом 100–200 мм. Длина прихватки 5–15 мм.','Начинайте с середины, затем ставьте прихватки по краям, чтобы детали не повело.','Прихватки варите тем же режимом, что и шов. Перед сваркой удалите с них шлак и убедитесь, что они проварены.']},
+  {h:'Разделка кромок', p:['Если металл толстый, кромки скашивают, чтобы дуга доставала до корня.'],
+   l:['До 4 мм: без скоса, зазор 1–2 мм.','Примерно от 6 до 25 мм: V-образный скос, угол раскрытия около 60°, притупление (нескошенная полоска у корня) 1–2 мм.','От 12 мм и больше, если есть доступ с двух сторон: X-образный скос.','Для очень толстого металла бывает U-образная (криволинейная) разделка: она требует меньше наплавленного металла.','Типы и размеры подробно описаны в ГОСТ 5264-80 и ГОСТ 14771-76 (см. «Справочник»).']}
+ ]},
+ {t:'Настройка аппарата', s:[
+  {h:'Ток — главный параметр', l:['Слишком маленький ток: электрод липнет, дуга нестабильна, шов узкий и выпуклый, возможен непровар.','Слишком большой ток: прожоги, подрезы, много брызг, электрод раскаляется докрасна.','Грубо: ток зависит от диаметра электрода (примерно 30–40 А на каждый миллиметр) или от толщины металла для полуавтомата и TIG.'],
+   p:['Приложение даёт диапазон, а не одно число. Начинайте с середины диапазона.']},
+  {h:'Полярность', p:['Полярность показывает, какой полюс подключён к электроду или горелке.'],
+   l:['Обратная: электрод или горелка на «+», масса на «−». Нужна для электродов УОНИ и для сплошной проволоки в полуавтомате.','Прямая: электрод или горелка на «−», масса на «+». Нужна для порошковой самозащитной проволоки и для TIG на стали.','Для алюминия при TIG используют переменный ток (AC).','Если полярность перепутать, дуга горит нестабильно, много брызг, шов получается плохим.']},
+  {h:'Как пользоваться приложением', l:['Выберите вид сварки, металл и толщину на вкладке «Режимы».','Прочитайте советы под результатом: в них самое важное для вашего случая.','Сварите пробный шов на обрезке того же металла и той же толщины.','Подстройте режим: если электрод прилипает или шов узкий и бугристый, добавьте ток на 5–10%. Если металл прожигается или шов широкий с подрезами, убавьте ток.','Хороший режим записывайте в «Журнал», чтобы не искать его снова.','На вкладке «Цена» можно рассчитать стоимость работы по своим ценам и ставкам.']}
+ ]},
+ {t:'Ручная дуговая сварка', s:[
+  {h:'Подготовка к работе', l:['Диаметр электрода выбирают по толщине металла: примерно 1,6 мм для листа до 1,5 мм, 2 мм для 1,5–2,5 мм, 3 мм для 2,5–4 мм, 4 мм для 4–8 мм.','Электроды с основным покрытием (УОНИ) перед работой прокаливают по паспорту, обычно около часа при 350–400 °C. Сырые электроды дают поры и брызги.','Зажмите электрод в держателе за оголённый конец: покрытие не должно попадать в зажим.','Выставьте ток по приложению и проверьте полярность.']},
+  {h:'Зажигание дуги', p:['Опустите маску до зажигания. Есть два способа.'],
+   l:['Касанием: коснитесь электродом металла и сразу отведите его на 2–4 мм, как при стуке.','Чирканьем: проведите концом электрода по металлу, как спичкой, затем слегка приподнимите.'],
+   p2:['Если электрод прилип, не тяните, а резко качните его вбок. Если не получается, выньте электрод из держателя.','Зажигайте дугу в начале шва, а не на чистом листе: следы зажигания портят металл.']},
+  {h:'Длина дуги', p:['Длина дуги — расстояние от конца электрода до ванны. Оно должно быть примерно равно диаметру электрода, то есть 2–4 мм.'],
+   l:['Слишком короткая дуга: электрод прилипает, шов узкий и бугристый.','Слишком длинная дуга: сильные брызги, шум, поры, проплавление падает.','Ровное потрескивание — признак правильной дуги.','По мере сгорания электрода подавайте его вниз, чтобы длина дуги не менялась.']},
+  {h:'Угол и скорость', l:['Наклоните электрод на 70–80° к поверхности и немного в сторону, противоположную движению (углом назад).','Скорость выбирайте по ванне: она должна быть овальной и идти за электродом на 1–2 диаметра. Слишком быстро: узкий шов с непроваром. Слишком медленно: широкий шов и наплывы.','Ширина шва без колебаний примерно 1,5–2 диаметра электрода.','Следите за ванной, а не за электродом: по ней видно, правильно ли идёт сварка.']},
+  {h:'Колебания и валики', p:['Узкий прямой валик (ниточный шов) делают без поперечных движений. Широкие швы и разделку заполняют колебаниями.'],
+   l:['Ширина колебаний — не больше 2–3 диаметров электрода.','На краях делайте короткую задержку, чтобы кромка проварилась и не было подреза.','Движение вдоль шва должно быть равномерным. Схемы приёмов смотрите во вкладке «Техника».','Подбирайте приём под соединение: зигзаг для стыка, треугольник для угловых и потолочных швов.']},
+  {h:'Конец шва и шлак', l:['В конце шва задержитесь на секунду и плавно отведите электрод назад по шву: так заваривается кратер, иначе в нём появляются трещины.','Дайте шву чуть остыть и отбейте шлак молотком, затем смахните остатки щёткой.','Новый электрод зажигайте на 10–15 мм впереди кратера, возвращайтесь назад и продолжайте шов.','Перед следующим проходом шлак нужно удалить полностью.']}
+ ]},
+ {t:'Полуавтомат', s:[
+  {h:'Как это работает', p:['Горелка подаёт проволоку, которая плавится в дуге. Через сопло идёт защитный газ: смесь аргона с углекислотой (шов чище) или углекислота (дешевле, больше брызг). Порошковая проволока создаёт защиту сама и может работать без газа.']},
+  {h:'Подготовка', l:['Подберите ролики подачи под диаметр и материал проволоки: V-образные для стали, U-образные для алюминия.','Прижим роликов должен быть умеренным: слишком сильный деформирует проволоку, слабый вызывает пробуксовку.','Расход газа 8–15 л/мин. Больше не лучше: сильный поток затягивает воздух.','Контактный наконечник должен соответствовать диаметру проволоки, а сопло быть чистым.','Для сплошной проволоки полярность обратная, для порошковой самозащитной прямая.']},
+  {h:'Ведение горелки', l:['Вылет проволоки (расстояние от наконечника до детали) держите 8–15 мм, это примерно 10 диаметров проволоки.','Наклон горелки 5–15° от вертикали. Стальной шов чаще ведут «углом назад»: проплавление глубже. Алюминий ведут «углом вперёд».','Двигайтесь равномерно и смотрите на ванну чуть впереди дуги.','Правильная дуга ровно потрескивает. Резкие хлопки и брызги говорят о неверном соотношении подачи и напряжения.']},
+  {h:'Подстройка', l:['Проволока упирается и дёргает горелку: подача слишком большая для этого напряжения. Прибавьте напряжение или уменьшите подачу.','Проволока сгорает у наконечника и приваривается: напряжение велико или подача мала.','Шов узкий и бугристый: напряжения мало. Шов широкий и плоский с подрезами: напряжение велико.','Меняйте один параметр за раз и проверяйте на обрезке.']},
+  {h:'Типичные ошибки', l:['Сквозняк сдувает газ. Закройте место от ветра, вентилятор уберите.','Грязное или забитое брызгами сопло ухудшает защиту: чистите его.','Перегнутый шланг горелки даёт рывки подачи проволоки.','Слишком большой вылет проволоки даёт неровный шов с плохим проваром.','Влага на металле или в баллоне вызывает поры.']}
+ ]},
+ {t:'Аргонная сварка (TIG)', s:[
+  {h:'Принцип', p:['Вольфрамовый электрод создаёт дугу и не плавится. Присадку подают рукой, а ванну защищает аргон. TIG даёт самые аккуратные швы, но требует чистоты и тренировки.']},
+  {h:'Подготовка вольфрама', l:['Заточите вольфрам вдоль оси на конус, длина конуса 2–3 диаметра. Заточка поперёк даёт неустойчивую дугу.','Выступ электрода из сопла 3–5 мм.','Для стали берут электроды WL-20 или WC-20, для алюминия на переменном токе WL-20 или WZ-8 (смотрите рекомендации вашего аппарата).','Если вольфрам коснулся ванны или присадки, его нужно заточить заново.']},
+  {h:'Зажигание и ванна', l:['Дугу зажигают бесконтактно (осциллятором) или методом Lift-TIG: коснитесь вольфрамом детали и плавно поднимите.','Держите дугу короткой, 2–3 мм.','Дождитесь маленькой блестящей ванны, затем добавляйте присадку.','Присадку подавайте под малым углом в переднюю часть ванны и убирайте её в газовую защиту, не вынимая из потока аргона.']},
+  {h:'Нержавейка и алюминий', l:['Нержавейку защищайте с обратной стороны шва аргоном (поддув), иначе корень «сахарится».','Цвет шва на нержавейке: светлая соломенная окраска — нормально, синий и серый цвета говорят о перегреве.','Алюминий варят на переменном токе. Оксидную плёнку удаляют щёткой и обезжиривают непосредственно перед сваркой.','Не перегревайте алюминий: он хорошо проводит тепло, и металл может внезапно «провалиться».']},
+  {h:'Завершение шва', l:['Плавно снижайте ток (педалью или функцией «спад тока»), чтобы заварить кратер.','Держите горелку над швом, пока идёт подача газа после дуги (обычно 5–10 секунд). Это защищает остывающий металл и вольфрам.','Присадку выводите из зоны после гашения дуги.']}
+ ]},
+ {t:'Газовая сварка', s:[
+  {h:'Оборудование', l:['Кислородный баллон синий, ацетиленовый белый. Шланги: кислородный синий, ацетиленовый красный.','На каждой линии должен стоять предохранительный затвор.','Редукторы нельзя менять местами. Соединения проверяйте мыльным раствором на утечку.','Вентили открывайте плавно, стоя сбоку от редуктора.'],
+   w:'Масло, жир и открытый огонь рядом с кислородной арматурой недопустимы.'},
+  {h:'Зажигание и пламя', l:['Откройте кислородный вентиль горелки совсем немного, затем ацетиленовый, поднесите искру или зажигалку.','Нейтральное пламя: чёткое ядро, без копоти. Оно нужно для стали.','Избыток ацетилена: удлинённое ядро с «перьями» и копотью. Подходит для нержавейки с флюсом.','Избыток кислорода: короткое шипящее пламя, окисляет металл, шов получается пористым.','Выключение: сначала закройте ацетиленовый вентиль, затем кислородный.']},
+  {h:'Левый и правый способы', l:['Левый: горелка идёт справа налево, пруток впереди пламени. Подходит для тонкого металла до 3–5 мм.','Правый: горелка идёт слева направо, пруток следует за пламенем. Подходит для металла толще 5 мм: провар глубже, ацетилена уходит меньше.','Наконечник выбирают по толщине металла: чем толще металл, тем больше номер.','Ядро пламени держите на расстоянии 2–6 мм от ванны.']},
+  {h:'Обратный удар', p:['Обратный удар — это когда пламя втягивается в горелку, слышны хлопок или шипение. Причины: засорение мундштука, перегрев наконечника, неверное давление.'],
+   l:['Немедленно закройте ацетиленовый вентиль, затем кислородный.','Остудите горелку в воде, прочистите мундштук и проверьте давление.','Не продолжайте работу, пока не найдёте причину.']}
+ ]},
+ {t:'Положения шва', s:[
+  {h:'Четыре положения', l:['Нижнее: шов сверху, ванна держится сама. Это самое лёгкое положение.','Горизонтальное: шов идёт по вертикальной поверхности горизонтально, ванна стремится стечь вниз.','Вертикальное: шов идёт вверх или вниз.','Потолочное: шов над головой, ванна тянется вниз.']},
+  {h:'Что меняется', l:['Ток уменьшают на 5–15% в зависимости от положения (приложение делает это само).','Диаметр электрода ограничивают: не больше 4 мм для горизонтального и вертикального швов и не больше 3 мм для потолочного.','Ванну держат маленькой, дугу короткой, движения быстрее.','Вертикальные швы электродом обычно ведут снизу вверх с поперечными колебаниями «ёлочкой» или «уголком».','Потолочные швы лучше варить узкими валиками, не накапливая много металла.']},
+  {h:'Как тренироваться', p:['Учитесь по порядку: сначала нижнее положение, потом вертикальное, затем потолочное. Не переходите дальше, пока нижнее положение не получается стабильно.']}
+ ]},
+ {t:'Многопроходная сварка', s:[
+  {h:'Зачем несколько проходов', p:['Один проход не может заполнить большую разделку: дуга не достаёт до корня, а ванна становится слишком большой и стекает. Кроме того, каждый следующий слой прогревает предыдущий, и шов получается прочнее.'],
+   l:['Металл толще 6 мм почти всегда варят в несколько проходов.','Приложение считает число проходов по площади сечения шва и по тому, сколько металла помещается в один проход.','В продвинутом режиме число проходов можно задать вручную.']},
+  {h:'Порядок слоёв', l:['Корневой проход проваривает корень шва, его делают тонким электродом или на меньшем токе.','Заполняющие проходы набирают сечение разделки слоями не толще 3–4 мм.','Облицовочный проход формирует лицо шва: ток чуть ниже, колебания шире.','Каждый следующий валик перекрывает предыдущий примерно на треть.']},
+  {h:'Зачистка между проходами', l:['После каждого прохода удалите шлак молотком и щёткой. Шлак внутри шва даёт непровар и шлаковые включения.','Для MIG и TIG удалите налёт и брызги щёткой.','Осмотрите валик: поры, подрезы и наплывы нужно исправить до следующего слоя.','Начало и конец соседних проходов смещайте друг относительно друга.']},
+  {h:'Подогрев и температура между проходами', l:['Низкоуглеродистую сталь толщиной от 25–30 мм или при отрицательной температуре воздуха лучше подогреть до 100–150 °C.','Между проходами сталь не перегревайте: ориентир до 250 °C.','Для нержавеющей стали подогрев не нужен, а температура между проходами не должна превышать 150 °C: иначе она сильно коробится и хуже сопротивляется коррозии.','Алюминий толщиной от 10 мм полезно подогреть до 100–150 °C, но не выше.','Не охлаждайте шов водой: резкое охлаждение даёт трещины.']},
+  {h:'Деформации', l:['Ставьте прихватки симметрично и закрепляйте детали струбцинами.','Длинные швы варите обратноступенчатым способом: короткие участки в сторону, противоположную общему движению.','При X-образной разделке чередуйте проходы с одной и другой стороны.','Если шов выполняется с одной стороны, детали можно заранее слегка наклонить в обратную сторону, чтобы они «сели» на место.','Не пытайтесь исправить коробление одним проходом: деталь лучше править нагревом после остывания.']}
+ ]},
+ {t:'Контроль качества', s:[
+  {h:'Как выглядит хороший шов', l:['Ровная чешуйчатость по всей длине.','Постоянная ширина шва.','Плавный переход к основному металлу без подрезов и наплывов.','Усиление 1–3 мм без острых краёв.','Нет трещин, пор, прожогов, непроваров и следов шлака.']},
+  {h:'Как осматривать', l:['Осматривайте шов после остывания и очистки от шлака при хорошем освещении.','Используйте лупу и линейку или шаблон.','Проверьте оба конца шва: начало и кратер.','Для тренировки можно сломать образец вдоль шва и посмотреть, как проплавлен корень.']},
+  {h:'Типичные дефекты', p:['Подробные причины и способы исправления есть во вкладке «Техника» → «Дефекты».'],
+   l:['Поры: влажный металл или электроды, мало газа, сквозняк.','Непровар: мало тока, большая скорость, нет зазора.','Подрез: много тока или напряжения, длинная дуга.','Прожог: много тока, медленное ведение, большой зазор.','Трещины: резкое остывание, много углерода в стали, жёсткое закрепление.']},
+  {h:'Как исправлять', l:['Дефектный участок вырубите или вышлифуйте до чистого металла и заварите заново.','Трещину сначала засверлите по концам, чтобы она не росла, затем удалите и заварите.','Не наваривайте поверх пор и шлака: дефект остаётся внутри шва.','Ответственные конструкции должен проверять специалист.']}
+ ]},
+ {t:'Тренировка', s:[
+  {h:'План на 4 недели', l:['Неделя 1: безопасность, зажигание дуги, ровные валики на пластине 4–5 мм в нижнем положении. Цель: ровная чешуйчатость и постоянная ширина.','Неделя 2: стыковое соединение без скоса на 3–4 мм, затем угловые и тавровые швы.','Неделя 3: вертикальное и горизонтальное положения, колебания, заполнение разделки.','Неделя 4: многопроходный стык с V-образной разделкой, затем потолочное положение.','Тренируйтесь по 20–30 минут: усталость портит навык и опасна.']},
+  {h:'Ошибки новичков', l:['Смотрят на электрод или горелку, а не на ванну.','Дёргают рукой и не удерживают дугу.','Берут слишком большой ток, «чтобы быстрее».','Не зачищают металл и не просушивают электроды.','Не отбивают шлак между проходами.','Варят сразу на нужной детали, а не на обрезках.']},
+  {h:'Как улучшать результат', l:['После каждого шва оценивайте ширину, провар, поры и подрезы.','Меняйте только один параметр за раз: ток, скорость или угол.','Записывайте удачные режимы в «Журнал» с фото и комментарием.','Фотографируйте швы, чтобы видеть прогресс.']},
+  {h:'Что дальше', p:['Вы прошли курс. Теперь выберите режим приложения. Его можно сменить в любой момент в «Настройках».']}
+ ]}
+];
+const OBS = [];
+OB_MODS.forEach((m, mi)=> m.s.forEach((s, si)=> OBS.push({mi, si, m, s})));
+let obIdx = 0, obView = 'step';
+function obOpen(idx){
+  obIdx = idx || 0; obView = 'step';
+  document.getElementById('ob').classList.add('open');
+  obRender();
+}
+function obClose(){ document.getElementById('ob').classList.remove('open'); }
+function obRender(){
+  const total = OBS.length, body = document.getElementById('ob-in'), title = document.getElementById('ob-title');
+  const prev = document.getElementById('ob-prev'), next = document.getElementById('ob-next'), skip = document.getElementById('ob-skip');
+  skip.textContent = state.mode ? 'Закрыть' : 'Пропустить';
+  document.getElementById('ob-toc').style.display = obView==='toc' ? 'none' : '';
+  let pct = 0, html = '';
+  if (obView==='toc'){
+    title.innerHTML = 'Разделы обучения';
+    html = '<div class="toc">' + OB_MODS.map((m, i)=>{
+      const first = OBS.findIndex(x=>x.mi===i);
+      return `<button class="btn sec" data-obgo="${first}">${i+1}. ${esc(m.t)}</button>`;
+    }).join('') + `<button class="btn" data-obgo="${total}">Перейти к выбору режима</button></div>`;
+    prev.style.visibility = 'hidden'; next.textContent = 'К шагам';
+    pct = obIdx/total*100;
+  } else if (obView==='mode'){
+    title.innerHTML = 'Выбор режима<small>последний шаг</small>';
+    html = '<h3>Каким будет приложение?</h3><p>Режим можно сменить в любой момент: «Настройки» → «Режим приложения».</p>' +
+      `<button class="modecard" data-obmode="newbie" aria-pressed="${state.mode==='newbie'}"><h3>Новичок</h3><ul>
+        <li>Подсказки и советы к каждому режиму.</li>
+        <li>Часть выборов сделана за вас: стыковое соединение, нижнее положение, рутиловые электроды, сплошная проволока.</li>
+        <li>Чек-лист перед сваркой и советы по технике.</li>
+        <li>Простой экран: вид сварки, металл и толщина.</li></ul></button>` +
+      `<button class="modecard" data-obmode="pro" aria-pressed="${state.mode==='pro'}"><h3>Продвинутый</h3><ul>
+        <li>Все настройки: диаметр электрода и проволоки, покрытие, газ, разделка кромок, зазор, число проходов, скорость сварки.</li>
+        <li>Предел тока и ПВ вашего аппарата, температура воздуха, количество швов.</li>
+        <li>Стоимость материалов и избранные режимы.</li>
+        <li>Подробный план проходов и пояснение формул.</li></ul></button>`;
+    prev.style.visibility = ''; prev.textContent = 'К обучению'; next.style.display = 'none';
+    pct = 100;
+  } else {
+    const st = OBS[obIdx];
+    title.innerHTML = esc(st.m.t) + '<small>Раздел '+(st.mi+1)+' из '+OB_MODS.length+' · шаг '+(obIdx+1)+' из '+total+'</small>';
+    html = '<h3>'+esc(st.s.h)+'</h3>' +
+      (st.s.p||[]).map(x=>'<p>'+esc(x)+'</p>').join('') +
+      (st.s.l ? '<ul>'+st.s.l.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>' : '') +
+      (st.s.p2||[]).map(x=>'<p>'+esc(x)+'</p>').join('') +
+      (st.s.w ? '<div class="ob-warn">'+esc(st.s.w)+'</div>' : '');
+    prev.style.visibility = obIdx===0 ? 'hidden' : ''; prev.textContent = 'Назад';
+    next.style.display = ''; next.textContent = obIdx===total-1 ? 'Выбрать режим' : 'Далее';
+    pct = (obIdx+1)/(total+1)*100;
+  }
+  body.innerHTML = html;
+  document.getElementById('ob-bar').style.width = pct+'%';
+  document.getElementById('ob-body').scrollTop = 0;
+}
+function obNext(){
+  if (obView==='toc'){ obView='step'; return obRender(); }
+  if (obIdx>=OBS.length-1){ obView='mode'; return obRender(); }
+  obIdx++; obRender();
+}
+function obPrev(){
+  if (obView==='mode'){ obView='step'; obIdx = OBS.length-1; return obRender(); }
+  if (obIdx>0){ obIdx--; obRender(); }
+}
+function chooseMode(m){
+  state.mode = m;
+  if (m==='newbie'){ state.joint='butt'; state.pos='down'; state.wire='solid'; }
+  applySettings(); saveSettings(); paintChips(); syncInputs();
+  renderResult(true); renderJournal(); renderPresets();
+  obClose(); openTab('calc');
+}
+
+/* ---------- Избранные режимы ---------- */
+const PKEY = 'svarka_presets_v1';
+const SNAP = ['proc','mat','t','joint','pos','wire','len'].concat(Object.keys(DEF));
+function pLoad(){ try{ return JSON.parse(localStorage.getItem(PKEY)||'[]'); }catch(e){ return []; } }
+function pStore(a){ try{ localStorage.setItem(PKEY, JSON.stringify(a)); return true; }catch(e){ return false; } }
+function renderPresets(){
+  const el = document.getElementById('p-list'); if (!el) return;
+  const list = pLoad();
+  el.innerHTML = list.length ? list.map(p=>`<div class="jitem"><b>${esc(p.name)}</b><button class="btn sec" data-pact="use" data-id="${p.id}">Открыть</button><button class="btn sec" data-pact="del" data-id="${p.id}">Удалить</button></div>`).join('')
+    : '<div class="note">Сохранённых режимов пока нет.</div>';
+}
+function savePreset(){
+  const inp = document.getElementById('p-name');
+  const name = inp.value.trim() || (PROCS.find(p=>p.id===state.proc).name+', '+fmt(state.t)+' мм');
+  const snap = {}; SNAP.forEach(k=>{ snap[k] = state[k]; });
+  const a = pLoad(); a.unshift({id:Date.now(), name, snap});
+  pStore(a.slice(0, 30)); inp.value = ''; renderPresets();
+}
+function usePreset(id){
+  const p = pLoad().find(x=>x.id===id); if (!p) return;
+  Object.assign(state, p.snap);
+  if (state.joint==='fillet') state.joint = 'tee';
+  document.getElementById('t-num').value = state.t;
+  document.getElementById('t-range').value = Math.min(state.t, 20);
+  document.getElementById('len-num').value = Math.round(state.len*1000);
+  saveSettings(); syncInputs(); paintChips(); renderResult(true); renderConnect();
+}
+function renderAll(){ paintChips(); renderResult(true); renderConnect(); }
+
+/* ---------- Толщина и длина ---------- */
+const num = document.getElementById('t-num'), rng = document.getElementById('t-range'), lenIn = document.getElementById('len-num');
+function setT(v, fromInput){
+  state.t = Math.max(0.5, Math.min(30, Math.round(v*10)/10));
+  rng.value = Math.min(state.t, 20);
+  if (!fromInput) num.value = state.t;
+  renderResult();
+}
+num.addEventListener('input', ()=>{
+  const v = parseFloat(String(num.value).replace(',','.'));
+  if (!isNaN(v) && v>0) setT(v, true);
+});
+num.addEventListener('blur', ()=>{ num.value = state.t; });
+rng.addEventListener('input', ()=> setT(parseFloat(rng.value)));
+document.getElementById('t-minus').addEventListener('click', ()=> setT(state.t-0.5));
+document.getElementById('t-plus').addEventListener('click',  ()=> setT(state.t+0.5));
+lenIn.addEventListener('input', ()=>{
+  const v = parseFloat(String(lenIn.value).replace(',','.'));
+  if (!isNaN(v) && v>0){ state.len = Math.min(v/1000, 1000); renderResult(); }
+});
+lenIn.addEventListener('blur', ()=>{ lenIn.value = Math.round(state.len*1000); });
+
+/* ---------- События ---------- */
+function openTab(name){
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected', b.dataset.tab===name));
+  document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('active', s.id==='tab-'+name));
+  document.getElementById('scroll').scrollTop = 0;
+  if (name==='journal') renderJournal();
+  if (name==='price') renderPrice();
+}
+document.addEventListener('click', e=>{
+  const chip = e.target.closest('.chip');
+  if (chip){
+    Object.keys(GROUPS).forEach(g=>{ if (chip.dataset[g]) state[g] = chip.dataset[g]; });
+    if (chip.dataset.theme || chip.dataset.fs || chip.dataset.motion){ applySettings(); saveSettings(); paintChips(); return; }
+    if (chip.dataset.tech){ paintChips(); document.getElementById('scroll').scrollTop = 0; return; }
+    if (chip.dataset.mode){ applySettings(); saveSettings(); paintChips(); renderResult(true); renderJournal(); return; }
+    if (Object.keys(chip.dataset).some(k=>k.indexOf('a_')===0)){ saveSettings(); paintChips(); renderResult(true); return; }
+    renderAll(); return;
+  }
+  if (e.target.closest('#to-journal')){ openTab('journal'); return; }
+  const tab = e.target.closest('nav button');
+  if (tab){ openTab(tab.dataset.tab); return; }
+  const act = e.target.closest('[data-act]');
+  if (act){
+    const id = Number(act.dataset.id), arr = jLoad(), en = arr.find(x=>x.id===id);
+    if (act.dataset.act==='share' && en) shareText('Журнал сварки', entryText(en));
+    if (act.dataset.act==='del'){
+      if (act.dataset.sure){ jStore(arr.filter(x=>x.id!==id)); renderJournal(); }
+      else {
+        act.dataset.sure = '1'; act.textContent = 'Точно удалить?';
+        setTimeout(()=>{ delete act.dataset.sure; act.textContent = 'Удалить'; }, 3000);
+      }
+    }
+  }
+});
+document.getElementById('j-save').addEventListener('click', saveEntry);
+document.getElementById('j-all').addEventListener('click', ()=>{
+  const arr = jLoad();
+  if (arr.length) shareText('Журнал сварки', arr.map(entryText).join('\n\n'));
+});
+
+document.getElementById('s-clear').addEventListener('click', e=>{
+  const b = e.currentTarget;
+  if (b.dataset.sure){ jStore([]); renderJournal(); delete b.dataset.sure; b.textContent = 'Журнал очищен'; setTimeout(()=>{ b.textContent = 'Очистить журнал'; }, 2000); }
+  else { b.dataset.sure = '1'; b.textContent = 'Точно очистить весь журнал?'; setTimeout(()=>{ if (b.dataset.sure){ delete b.dataset.sure; b.textContent = 'Очистить журнал'; } }, 3000); }
+});
+document.getElementById('s-reset').addEventListener('click', ()=>{
+  state.theme='auto'; state.fs='m'; state.motion='on';
+  Object.keys(DEF).forEach(k=>{ state[k] = DEF[k]; });
+  applySettings(); saveSettings(); paintChips(); syncInputs(); renderResult();
+});
+
+/* ---------- Расчёт цены работ ---------- */
+const PR_DEF = {pe:0, pw:0, gp:0, gv:6000, ap:0, av:5000, op:0, ov:6000, cons:0,
+  rate:0, prep:10, clean:5, inter:2, setup:15, tar:0, eff:85, eq:0, life:0, ovh:0, mk:0, vat:0};
+const PR_DEMO = {pe:350, pw:300, gp:3000, gv:6000, ap:2500, av:5000, op:700, ov:6000, cons:5,
+  rate:600, prep:10, clean:5, inter:2, setup:15, tar:6, eff:85, eq:20000, life:2000, ovh:10, mk:20, vat:0};
+const PRKEY = 'svarka_price_v1';
+state.pr = Object.assign({}, PR_DEF);
+(function(){
+  try{
+    const o = JSON.parse(localStorage.getItem(PRKEY)||'{}');
+    Object.keys(PR_DEF).forEach(k=>{ if (typeof o[k]==='number') state.pr[k] = o[k]; });
+  }catch(e){}
+})();
+function savePrice(){ try{ localStorage.setItem(PRKEY, JSON.stringify(state.pr)); }catch(e){} }
+function syncPrice(){
+  document.querySelectorAll('.pnum').forEach(inp=>{
+    const k = inp.dataset.key;
+    inp.value = (PR_DEF[k]===0 && state.pr[k]===0) ? '' : state.pr[k];
+  });
+}
+const rub = x => (Math.round(x*100)/100).toLocaleString('ru-RU',{minimumFractionDigits:2, maximumFractionDigits:2})+' ₽';
+function priceCalc(){
+  const fn = {mma:calcMMA, mig:calcMIG, tig:calcTIG, gas:calcGas}[state.proc];
+  const r = fn(state.t, state.mat);
+  if (r.bad) return {bad:r.bad};
+  const d = r.data, p = state.pr, L = d.L;       // L — общая длина швов, м
+  const arcH = d.arcMin/60;
+  const kW = d.Iav>0 ? d.Iav*d.U/((p.eff>0 ? p.eff : 85)/100)/1000 : 0;
+  const kWh = kW*arcH;
+  const gasU = p.gv>0 ? p.gp/p.gv : 0, acU = p.av>0 ? p.ap/p.av : 0, oxU = p.ov>0 ? p.op/p.ov : 0;
+  const cE = d.eKg*p.pe, cW = d.wKg*p.pw, cG = d.gasL*gasU, cA = d.acetL*acU, cO = d.oxyL*oxU;
+  const mats = cE+cW+cG+cA+cO, cCons = mats*p.cons/100;
+  const tWeld = d.totalMin, tPrep = p.prep*L, tClean = p.clean*L, tInter = p.inter*L*Math.max(0, d.n-1), tSetup = p.setup;
+  const tAll = tWeld+tPrep+tClean+tInter+tSetup;
+  const cLab = tAll/60*p.rate, cEn = kWh*p.tar, cDep = p.life>0 ? arcH*p.eq/p.life : 0;
+  const direct = mats+cCons+cEn+cDep+cLab, cOvh = direct*p.ovh/100, cost = direct+cOvh;
+  const cMk = cost*p.mk/100, net = cost+cMk, cVat = net*p.vat/100, total = net+cVat;
+  return {d, L, kWh, arcH, tAll, tWeld, tPrep, tClean, tInter, tSetup, cE, cW, cG, cA, cO, mats, cCons, cEn, cDep, cLab, direct, cOvh, cost, cMk, net, cVat, total};
+}
+function priceRows(c){
+  const d = c.d, p = state.pr, u = [], k = [];
+  if (d.eKg>0) u.push(['Электроды', massStr(d.eKg*1000)]);
+  if (d.wKg>0) u.push([state.proc==='tig' ? 'Присадочный пруток' : 'Сварочная проволока', massStr(d.wKg*1000)]);
+  if (d.gasL>0) u.push(['Защитный газ', Math.round(d.gasL)+' л']);
+  if (d.acetL>0) u.push(['Ацетилен', Math.round(d.acetL)+' л']);
+  if (d.oxyL>0) u.push(['Кислород', Math.round(d.oxyL)+' л']);
+  if (c.kWh>0) u.push(['Электроэнергия', fmt2(c.kWh)+' кВт·ч']);
+  u.push(['Основное время сварки', timeStr(c.tWeld)]);
+  u.push(['Полное время работы', timeStr(c.tAll)]);
+  const add = (label, sub, v)=>{ if (v>0) k.push([label, rub(v), sub]); };
+  add('Электроды', massStr(d.eKg*1000)+' × '+fmt2(p.pe)+' ₽/кг', c.cE);
+  add(state.proc==='tig' ? 'Присадочный пруток' : 'Сварочная проволока', massStr(d.wKg*1000)+' × '+fmt2(p.pw)+' ₽/кг', c.cW);
+  add('Защитный газ', Math.round(d.gasL)+' л', c.cG);
+  add('Ацетилен', Math.round(d.acetL)+' л', c.cA);
+  add('Кислород', Math.round(d.oxyL)+' л', c.cO);
+  add('Расходники и износ', fmt2(p.cons)+'% от материалов', c.cCons);
+  add('Электроэнергия', fmt2(c.kWh)+' кВт·ч × '+fmt2(p.tar)+' ₽', c.cEn);
+  add('Износ аппарата', timeStr(c.arcH*60)+' горения дуги', c.cDep);
+  add('Работа сварщика', timeStr(c.tAll)+' × '+fmt2(p.rate)+' ₽/ч', c.cLab);
+  return {u, k};
+}
+function renderPrice(){
+  const out = document.getElementById('pr-out'); if (!out) return;
+  const src = document.getElementById('pr-src');
+  const pn = PROCS.find(x=>x.id===state.proc).name, mn = MATS.find(x=>x.id===state.mat).name;
+  const jn = JOINTS.find(x=>x.id===state.joint).name, ps = POSS.find(x=>x.id===state.pos).name;
+  src.innerHTML = '<b>Расчёт для режима:</b> '+esc(pn.toLowerCase())+', '+esc(mn.toLowerCase())+', '+fmt(state.t)+' мм, '+esc(jn.toLowerCase())+' соединение, '+esc(ps.toLowerCase())+' положение. Длина шва '+fmtMm(state.len)+' × '+Math.max(1, state.a_parts)+' шт. = '+fmtMm(totalLen())+'.';
+  const c = priceCalc();
+  if (c.bad){ out.innerHTML = '<div class="note bad">'+c.bad+'</div>'; return; }
+  const {u, k} = priceRows(c), perM = c.L>0 ? c.total/c.L : 0, qty = Math.max(1, state.a_parts);
+  const sum = [];
+  sum.push(['Материалы', rub(c.mats+c.cCons), '']);
+  if (c.cEn+c.cDep>0) sum.push(['Электроэнергия и износ аппарата', rub(c.cEn+c.cDep), '']);
+  sum.push(['Работа сварщика', rub(c.cLab), '']);
+  if (c.cOvh>0) sum.push(['Накладные расходы', rub(c.cOvh), fmt2(state.pr.ovh)+'% от затрат']);
+  sum.push(['Себестоимость', rub(c.cost), 'big']);
+  if (c.cMk>0) sum.push(['Наценка', rub(c.cMk), fmt2(state.pr.mk)+'%']);
+  if (c.cVat>0) sum.push(['НДС', rub(c.cVat), fmt2(state.pr.vat)+'%']);
+  const priced = c.total>0;
+  let html = `<div class="plate pr-total"><div class="plate-head">Итого к оплате</div><div class="hero"><div class="lab">${priced ? 'Стоимость работ' : 'Укажите цены и ставки ниже'}</div><div class="val">${rub(c.total)}</div>` +
+    (priced ? `<div class="sub">за 1000 мм шва: ${rub(perM)} · за 100 мм: ${rub(perM/10)} · за 1 мм: ${rub(perM/1000)}${qty>1 ? ' · за один шов: '+rub(c.total/qty) : ''}</div>` : '<div class="sub">Расход материалов и время посчитаны ниже и без цен.</div>') +
+    `</div></div>`;
+  html += `<div class="plate"><div class="plate-head">Расход и время</div><dl style="margin:0">` + u.map(x=>`<div class="row"><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('') + `</dl></div>`;
+  if (priced){
+    html += `<div class="plate"><div class="plate-head">Из чего складывается цена</div><dl style="margin:0">` +
+      k.map(x=>`<div class="row"><dt>${x[0]}</dt><dd>${x[1]}<small>${x[2]}</small></dd></div>`).join('') +
+      sum.map(x=>`<div class="row ${x[2]==='big'?'big':''}"><dt>${x[0]}</dt><dd>${x[1]}${x[2]&&x[2]!=='big'?`<small>${x[2]}</small>`:''}</dd></div>`).join('') + `</dl></div>`;
+    html += `<details style="margin-top:10px"><summary>Как считалась цена</summary><div class="body">` +
+      `<p>Работа сварщика = (время сварки + подготовка + зачистка + зачистка между проходами + настройка) × ставка. Время сварки взято из расчёта режима: ${timeStr(c.tWeld)} из них ${timeStr(c.arcH*60)} горит дуга.</p>` +
+      `<p>Подготовка: ${timeStr(c.tPrep)}, зачистка после сварки: ${timeStr(c.tClean)}, между проходами (${Math.max(0, c.d.n-1)}): ${timeStr(c.tInter)}, настройка: ${timeStr(c.tSetup)}.</p>` +
+      `<p>Электроэнергия = ток × напряжение дуги ÷ КПД × время горения дуги × тариф. Износ аппарата = цена аппарата ÷ ресурс × время горения дуги.</p>` +
+      `<p>Себестоимость = материалы + расходники + электроэнергия + износ + работа + накладные. Цена = себестоимость + наценка + НДС.</p></div></details>`;
+  }
+  html += `<button class="btn sec" id="pr-share" style="margin-top:10px">Отправить расчёт</button>`;
+  out.innerHTML = html;
+}
+function priceText(){
+  const c = priceCalc(); if (c.bad) return c.bad;
+  const {u, k} = priceRows(c);
+  return 'Расчёт стоимости сварочных работ\n'+document.getElementById('pr-src').textContent+'\n\nРасход:\n'+u.map(x=>x[0]+': '+x[1]).join('\n')+
+    '\n\nСтоимость:\n'+k.map(x=>x[0]+': '+x[1]).join('\n')+'\nСебестоимость: '+rub(c.cost)+'\nИтого к оплате: '+rub(c.total);
+}
+
+document.addEventListener('input', e=>{
+  const inp = e.target.closest ? e.target.closest('.pnum') : null;
+  if (!inp) return;
+  const k = inp.dataset.key, raw = String(inp.value).replace(',','.').trim();
+  let v = raw==='' ? PR_DEF[k] : parseFloat(raw);
+  if (isNaN(v)) return;
+  v = Math.max(0, v);
+  if (k==='eff') v = Math.max(1, Math.min(100, v));
+  if (k==='gv' || k==='av' || k==='ov') v = Math.max(1, v);
+  state.pr[k] = v; savePrice(); renderPrice();
+});
+document.getElementById('pr-edit').addEventListener('click', ()=> openTab('calc'));
+document.getElementById('pr-demo').addEventListener('click', ()=>{ Object.assign(state.pr, PR_DEMO); savePrice(); syncPrice(); renderPrice(); });
+document.getElementById('pr-reset').addEventListener('click', ()=>{ state.pr = Object.assign({}, PR_DEF); savePrice(); syncPrice(); renderPrice(); });
+document.addEventListener('click', e=>{ if (e.target.closest('#pr-share')) shareText('Расчёт стоимости сварочных работ', priceText()); });
+
+/* ---------- Продвинутые поля, обучение, избранное ---------- */
+document.addEventListener('input', e=>{
+  const inp = e.target.closest ? e.target.closest('.anum') : null;
+  if (!inp) return;
+  const k = inp.dataset.key, raw = String(inp.value).replace(',','.').trim();
+  let v = raw==='' ? DEF[k] : parseFloat(raw);
+  if (isNaN(v)) return;
+  if (k==='a_parts') v = Math.max(1, Math.round(v));
+  else if (k==='a_duty') v = Math.max(1, Math.min(100, v));
+  else if (k==='a_amb') v = Math.max(-60, Math.min(60, v));
+  else v = Math.max(0, v);
+  state[k] = v; saveSettings(); renderResult();
+});
+document.getElementById('ob-next').addEventListener('click', obNext);
+document.getElementById('ob-prev').addEventListener('click', obPrev);
+document.getElementById('ob-toc').addEventListener('click', ()=>{ obView = 'toc'; obRender(); });
+document.getElementById('ob-skip').addEventListener('click', ()=>{
+  if (state.mode){ obClose(); return; }
+  obView = 'mode'; obRender();
+});
+document.getElementById('ob-in').addEventListener('click', e=>{
+  const go = e.target.closest('[data-obgo]');
+  if (go){
+    const i = Number(go.dataset.obgo);
+    if (i>=OBS.length){ obView = 'mode'; } else { obView = 'step'; obIdx = i; }
+    obRender(); return;
+  }
+  const md = e.target.closest('[data-obmode]');
+  if (md) chooseMode(md.dataset.obmode);
+});
+document.getElementById('s-ob').addEventListener('click', ()=> obOpen(0));
+document.getElementById('open-ob').addEventListener('click', ()=> obOpen(0));
+document.getElementById('p-save').addEventListener('click', savePreset);
+document.addEventListener('click', e=>{
+  const b = e.target.closest('[data-pact]');
+  if (!b) return;
+  const id = Number(b.dataset.id);
+  if (b.dataset.pact==='use') usePreset(id);
+  if (b.dataset.pact==='del'){
+    if (b.dataset.sure){ pStore(pLoad().filter(x=>x.id!==id)); renderPresets(); }
+    else {
+      b.dataset.sure = '1'; b.textContent = 'Точно?';
+      setTimeout(()=>{ delete b.dataset.sure; b.textContent = 'Удалить'; }, 3000);
+    }
+  }
+});
+
+applySettings();
+renderStatic();
+renderTech();
+renderAll();
+syncInputs();
+syncPrice();
+renderPresets();
+renderPrice();
+renderJournal();
+if (!state.mode) obOpen(0);
+</script>
+</body>
+</html>
